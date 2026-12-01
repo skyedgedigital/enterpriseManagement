@@ -30,3 +30,6 @@ dist-ssr
 
 serviceAccountKey.json
 config.bat
+/node_modules
+/.codegraph
+.codegraph
