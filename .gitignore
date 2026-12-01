@@ -15,7 +15,6 @@ dist-ssr
 
 # Environment variables
 .env.*.local
-.env
 
 
 
@@ -31,3 +30,8 @@ dist-ssr
 *.sw?
 
 serviceAccountKey.json
+config.bat
+/node_modules
+/.codegraph
+.codegraph
+.env
