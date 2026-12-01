@@ -52,6 +52,37 @@ export function calcPrice(
   return quantity * price;
 }
 
+/** Reprice each line from its own unit and quantity (hours). */
+export async function repriceChalanItems(
+  items: ChalanItem[],
+): Promise<{ items: ChalanItem[]; totalCost: number }> {
+  const next: ChalanItem[] = [];
+  let totalCost = 0;
+  for (const row of items) {
+    const fleetLine = await fleetWorkOrderService.getFleetWorkOrderItemById(
+      row.item,
+    );
+    const label = row.itemName || row.item;
+    if (!fleetLine) {
+      throw new Error(
+        `Price not found for item "${label}". That line was not changed.`,
+      );
+    }
+    const unit = String(row.unit ?? '').trim();
+    if (!unit) {
+      throw new Error(`Select a unit for "${label}".`);
+    }
+    const hours = Number(row.hours);
+    if (!Number.isFinite(hours) || hours < 0) {
+      throw new Error(`Enter a valid quantity for "${label}".`);
+    }
+    const itemCosting = calcPrice(hours, fleetLine.itemPrice, unit);
+    totalCost += itemCosting;
+    next.push({ ...row, unit, hours, itemCosting });
+  }
+  return { items: next, totalCost };
+}
+
 // ============================================================
 // SERVICES
 // ============================================================
