@@ -98,6 +98,7 @@ export const BANK_NAMES = [
   'Karnataka Bank',
   'Karur Vysya Bank',
   'Kotak Mahindra Bank',
+  'Odisha Grameen Bank',
   'Punjab & Sind Bank',
   'Punjab National Bank',
   'RBL Bank',

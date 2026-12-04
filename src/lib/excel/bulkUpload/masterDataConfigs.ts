@@ -198,6 +198,11 @@ function resolveBankName(raw: string): string | undefined {
     const candidateKey = toSanitizedKey(candidate);
     const byKey = BANK_NAMES.find((name) => toSanitizedKey(name) === candidateKey);
     if (byKey) return toSanitizedKey(byKey);
+
+    // Allow names written without the trailing "Bank" (e.g. "UTKARSH SMALL FINANCE")
+    const withBankKey = `${candidateKey}_bank`;
+    const byBankSuffix = BANK_NAMES.find((name) => toSanitizedKey(name) === withBankKey);
+    if (byBankSuffix) return toSanitizedKey(byBankSuffix);
   }
 
   const inputKey = bankNameKey(trimmed);
