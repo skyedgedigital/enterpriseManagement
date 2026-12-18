@@ -105,7 +105,7 @@ export interface PaymentBreakdown {
   resultant2: number;
   /** 12% of min(resultant1, 15,000), rounded to whole rupees. */
   pf: number;
-  /** 0.75% of resultant2, rounded to whole rupees. */
+  /** 0.75% of resultant1 (Basic + DA for the paid days), rounded to whole rupees. */
   esi: number;
   /** Rounded to two decimal places. */
   otherDeduction: number;
@@ -156,7 +156,7 @@ export function getEarnedIncentive(
  *    newPfApplicable:
  *    - true  → min(Resultant1, 15,000)  (capped)
  *    - false → Resultant1               (full amount)
- * 4. ESI = 0.75% of Resultant2, rounded to whole rupees.
+ * 4. ESI = 0.75% of Resultant1 (Basic + DA only), rounded to whole rupees.
  * 5. Other cash, allowances, overtime and other deductions retain two decimals.
  * 6. Net = round(Resultant2 − roundedPF − roundedESI − two-decimal deductions).
  * Report totals sum these returned amounts; raw values are diagnostic only.
@@ -177,7 +177,7 @@ export function computePayment(
     ? Math.min(resultant1, PF_SALARY_CAP)
     : resultant1;
   const pfRaw = pfBase * 0.12;
-  const esiRaw = resultant2 * 0.0075;
+  const esiRaw = resultant1 * 0.0075;
 
   const pfRounded = roundNearestInteger(pfRaw);
   const esiRounded = roundNearestInteger(esiRaw);
