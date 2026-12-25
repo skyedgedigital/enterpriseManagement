@@ -1,6 +1,6 @@
 import { useState } from 'react';
-import { format } from 'date-fns';
-import type { Timestamp } from 'firebase/firestore';
+import { format, parse } from 'date-fns';
+import { Timestamp } from 'firebase/firestore';
 import {
   ExternalLink,
   FileImage,
@@ -46,6 +46,20 @@ function formatChalanDate(d: Chalan['date']): string {
   return '—';
 }
 
+function toDateInput(d: Chalan['date']): string {
+  if (isFirestoreTimestamp(d)) return format(d.toDate(), 'yyyy-MM-dd');
+  return '';
+}
+
+type ChalanPatch = {
+  date?: Timestamp;
+  location?: string;
+  engineerId?: string;
+  departmentId?: string;
+  items?: Chalan['items'];
+  totalCost?: number;
+};
+
 function formatInr(n: number): string {
   return `₹${Number(n).toLocaleString('en-IN')}`;
 }
@@ -58,13 +72,7 @@ type FleetChalanCardProps = {
   workOrderUnits?: string[];
   workOrderLabel?: string;
   onDelete: () => void;
-  onUpdate: (patch: {
-    location?: string;
-    engineerId?: string;
-    departmentId?: string;
-    items?: Chalan['items'];
-    totalCost?: number;
-  }) => Promise<void>;
+  onUpdate: (patch: ChalanPatch) => Promise<void>;
   onCreateInvoice: () => void;
 };
 export function FleetChalanCard({
@@ -83,6 +91,7 @@ export function FleetChalanCard({
 
   // ── Edit state ──
   const [editing, setEditing] = useState(false);
+  const [dateStr, setDateStr] = useState(toDateInput(chalan.date));
   const [location, setLocation] = useState(chalan.location ?? '');
   const [engineerId, setEngineerId] = useState(chalan.engineerId ?? '');
   const [departmentId, setDepartmentId] = useState(chalan.departmentId ?? '');
@@ -148,6 +157,7 @@ export function FleetChalanCard({
 
   const handleEditOpen = async () => {
     setEditing(true);
+    setDateStr(toDateInput(chalan.date));
     setLocation(chalan.location ?? '');
     setEngineerId(chalan.engineerId ?? '');
     setDepartmentId(chalan.departmentId ?? '');
@@ -162,6 +172,7 @@ export function FleetChalanCard({
 
   const handleCancel = () => {
     setEditing(false);
+    setDateStr(toDateInput(chalan.date));
     setLocation(chalan.location ?? '');
     setEngineerId(chalan.engineerId ?? '');
     setDepartmentId(chalan.departmentId ?? '');
@@ -179,15 +190,19 @@ export function FleetChalanCard({
       toast.error('Select an engineer for this department');
       return;
     }
+    if (canEditDeptAndUnit && !dateStr) {
+      toast.error('Select a date');
+      return;
+    }
     setSaving(true);
     try {
-      const patch: {
-        location?: string;
-        engineerId?: string;
-        departmentId?: string;
-        items?: Chalan['items'];
-        totalCost?: number;
-      } = { location: location.trim(), engineerId };
+      const patch: ChalanPatch = { location: location.trim(), engineerId };
+
+      if (canEditDeptAndUnit && dateStr !== toDateInput(chalan.date)) {
+        patch.date = Timestamp.fromDate(
+          parse(dateStr, 'yyyy-MM-dd', new Date()),
+        );
+      }
 
       if (
         canEditDeptAndUnit &&
@@ -300,6 +315,17 @@ export function FleetChalanCard({
 
             <div className='grid gap-6 sm:grid-cols-2'>
               <div className='space-y-2'>
+                <Label>Date</Label>
+                <Input
+                  type='date'
+                  value={dateStr}
+                  onChange={(e) => setDateStr(e.target.value)}
+                  disabled={!canEditDeptAndUnit}
+                  className='bg-background shadow-sm'
+                />
+              </div>
+
+              <div className='space-y-2'>
                 <Label>Location</Label>
                 <Input
                   value={location}
@@ -371,8 +397,8 @@ export function FleetChalanCard({
 
             {!canEditDeptAndUnit && (
               <p className='mt-4 text-sm text-muted-foreground'>
-                Department, unit, and quantity can be changed only before an
-                invoice is created.
+                Date, department, unit, and quantity can be changed only before
+                an invoice is created.
               </p>
             )}
             {canEditDeptAndUnit && engineerRequired && !engineerId && (
