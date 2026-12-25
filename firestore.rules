@@ -1,0 +1,86 @@
+rules_version = '2';
+
+// Access follows the roles in src/lib/rbac.ts, stored in users/{authUid}.role.
+// Being signed in is not enough: the account must also have a valid role.
+// Any collection not listed here is denied.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function userDoc() {
+      return /databases/$(database)/documents/users/$(request.auth.uid);
+    }
+
+    function hasRole(roles) {
+      return request.auth != null
+        && exists(userDoc())
+        && get(userDoc()).data.get('role', '') in roles;
+    }
+
+    function isAdmin() { return hasRole(['admin']); }
+    function isHr() { return hasRole(['hr']); }
+    function isFleet() { return hasRole(['fleet-manager', 'admin']); }
+    function isFleetReader() { return hasRole(['fleet-manager', 'admin', 'driver']); }
+
+    // Everyone may read their own role. Only admins may see or change accounts.
+    match /users/{uid} {
+      allow get: if request.auth != null && request.auth.uid == uid;
+      allow read, delete: if isAdmin();
+      allow create, update: if isAdmin()
+        && request.resource.data.role in ['hr', 'fleet-manager', 'driver', 'admin'];
+    }
+
+    // HR and payroll
+    match /employees/{id} { allow read, write: if isHr(); }
+    match /departments/{id} { allow read, write: if isHr(); }
+    match /designations/{id} { allow read, write: if isHr(); }
+    match /banks/{id} { allow read, write: if isHr(); }
+    match /sites/{id} { allow read, write: if isHr(); }
+    match /esiLocations/{id} { allow read, write: if isHr(); }
+    match /workOrders/{id} { allow read, write: if isHr(); }
+    match /attendances/{id} { allow read, write: if isHr(); }
+    match /wages/{id} { allow read, write: if isHr(); }
+    match /finalSettlements/{id} { allow read, write: if isHr(); }
+    match /counters/{id} { allow read, write: if isHr(); }
+
+    // Fleet data the driver's chalan form needs
+    match /fleetWorkOrders/{id} {
+      allow read: if isFleetReader();
+      allow write: if isFleet();
+    }
+    match /fleetWorkOrderItems/{id} {
+      allow read: if isFleetReader();
+      allow write: if isFleet();
+    }
+    match /vehicles/{id} {
+      allow read: if isFleetReader();
+      allow write: if isFleet();
+    }
+    match /chalans/{id} {
+      allow read, create: if isFleetReader();
+      allow update, delete: if isFleet();
+    }
+
+    // Fleet only
+    match /invoices/{id} { allow read, write: if isFleet(); }
+    match /consumables/{id} { allow read, write: if isFleet(); }
+    match /tools/{id} { allow read, write: if isFleet(); }
+    match /toolStoreManagement/{id} { allow read, write: if isFleet(); }
+    match /fuelEntries/{id} { allow read, write: if isFleet(); }
+    match /fuelPrices/{id} { allow read, write: if isFleet(); }
+    match /compliances/{id} { allow read, write: if isFleet(); }
+
+    // Managed by admins, read by fleet pages
+    match /adminDepartments/{id} {
+      allow read: if isFleetReader();
+      allow write: if isAdmin();
+    }
+    match /engineers/{id} {
+      allow read: if isFleetReader();
+      allow write: if isAdmin();
+    }
+    match /enterpriseDetails/{id} {
+      allow read: if isFleetReader();
+      allow write: if isAdmin();
+    }
+  }
+}
