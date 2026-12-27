@@ -34,6 +34,12 @@ interface DataTableProps<T> {
   onRowClick?: (item: T) => void;
   pageSize?: number;
   actions?: (item: T) => React.ReactNode;
+  /** Replaces the default text when there are no rows, e.g. when filters match nothing. */
+  emptyText?: string;
+  /** Filters or sorting shown on the same line as the search box. */
+  toolbar?: React.ReactNode;
+  /** Go back to the first page when this value changes, e.g. when a filter changes. */
+  resetPageKey?: string;
 }
 
 export function DataTable<T extends { id: string }>({
@@ -48,9 +54,17 @@ export function DataTable<T extends { id: string }>({
   onRowClick,
   pageSize = 10,
   actions,
+  emptyText,
+  toolbar,
+  resetPageKey,
 }: DataTableProps<T>) {
   const [search, setSearch] = useState("");
   const [page, setPage] = useState(0);
+  const [lastResetKey, setLastResetKey] = useState(resetPageKey);
+  if (resetPageKey !== lastResetKey) {
+    setLastResetKey(resetPageKey);
+    setPage(0);
+  }
   const remote = onSearchChange != null;
   const inputValue = remote ? (searchValue ?? search) : search;
 
@@ -91,30 +105,41 @@ export function DataTable<T extends { id: string }>({
   const emptyMessage =
     remote && searchLoading
       ? "Searching…"
-      : remote && !inputValue.trim()
+      : emptyText
+        ? emptyText
+        : remote && !inputValue.trim()
         ? "Type to search."
         : "No results found.";
 
+  const searchBox = showSearch && (
+    <div className={toolbar ? "relative w-full sm:w-72" : "relative max-w-sm"}>
+      <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+      <Input
+        placeholder={searchPlaceholder}
+        value={inputValue}
+        onChange={(e) => {
+          const next = e.target.value;
+          setSearch(next);
+          setPage(0);
+          onSearchChange?.(next);
+        }}
+        className="pl-9 pr-9"
+      />
+      {searchLoading && (
+        <Loader2 className="absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 animate-spin text-muted-foreground" />
+      )}
+    </div>
+  );
+
   return (
     <div className="space-y-4">
-      {showSearch && (
-        <div className="relative max-w-sm">
-          <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-          <Input
-            placeholder={searchPlaceholder}
-            value={inputValue}
-            onChange={(e) => {
-              const next = e.target.value;
-              setSearch(next);
-              setPage(0);
-              onSearchChange?.(next);
-            }}
-            className="pl-9 pr-9"
-          />
-          {searchLoading && (
-            <Loader2 className="absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 animate-spin text-muted-foreground" />
-          )}
+      {toolbar ? (
+        <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center">
+          {searchBox}
+          {toolbar}
         </div>
+      ) : (
+        searchBox
       )}
 
       {/* Table with horizontal scroll on mobile */}

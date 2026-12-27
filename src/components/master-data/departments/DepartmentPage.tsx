@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { toast } from "sonner";
 import { Plus, Pencil, Trash2 } from "lucide-react";
@@ -12,6 +12,7 @@ import type { Department } from "@/types";
 import { Button } from "@/components/ui/button";
 import { PageHeader } from "@/components/shared/PageHeader";
 import { DataTable, type Column } from "@/components/shared/DataTable";
+import { ToolbarSelect } from "@/components/shared/ListFilterBar";
 import { DeleteDialog } from "@/components/shared/DeleteDialog";
 import { LoadingState } from "@/components/shared/LoadingState";
 import { EmptyState } from "@/components/shared/EmptyState";
@@ -19,6 +20,39 @@ import { BulkUploadDialog } from "@/components/shared/BulkUploadDialog";
 import { ExportExcelButton } from "@/components/shared/ExportExcelButton";
 import { departmentBulkConfig } from "@/lib/excel/bulkUpload/masterDataConfigs";
 import { departmentExportConfig } from "@/lib/excel/bulkUpload/masterDataExportConfigs";
+
+const SORT_OPTIONS = [
+  { value: "name-asc", label: "Name: A to Z" },
+  { value: "name-desc", label: "Name: Z to A" },
+  { value: "code-asc", label: "Code: low to high" },
+  { value: "code-desc", label: "Code: high to low" },
+];
+
+/** "JUSCO (1004)" → 1004 */
+const getDepartmentCode = (dept: Department): number | null => {
+  const match = /\((\d+)\)\s*$/.exec(dept.name || "");
+  return match ? Number(match[1]) : null;
+};
+
+const byName = (a: Department, b: Department) =>
+  (a.name || "").localeCompare(b.name || "", undefined, { numeric: true });
+
+function sortDepartments(items: Department[], sort: string): Department[] {
+  const direction = sort.endsWith("desc") ? -1 : 1;
+  if (sort.startsWith("name")) {
+    return [...items].sort((a, b) => direction * byName(a, b));
+  }
+  return [...items].sort((a, b) => {
+    const codeA = getDepartmentCode(a);
+    const codeB = getDepartmentCode(b);
+    // Departments without a code always go last.
+    if (codeA === null || codeB === null) {
+      if (codeA === codeB) return byName(a, b);
+      return codeA === null ? 1 : -1;
+    }
+    return direction * (codeA - codeB) || byName(a, b);
+  });
+}
 
 export function DepartmentPage() {
   const navigate = useNavigate();
@@ -35,6 +69,8 @@ export function DepartmentPage() {
     reloadAll,
   } = useDebouncedCollectionSearch<Department>("departments");
   const [deleteTarget, setDeleteTarget] = useState<Department | null>(null);
+  const [sort, setSort] = useState("name-asc");
+  const sortedDepartments = useMemo(() => sortDepartments(items, sort), [items, sort]);
 
   const handleDelete = async () => {
     if (!deleteTarget) return;
@@ -65,7 +101,7 @@ export function DepartmentPage() {
         }
         action={
           <div className="flex gap-2">
-            <ExportExcelButton config={departmentExportConfig} items={items} />
+            <ExportExcelButton config={departmentExportConfig} items={sortedDepartments} />
             <BulkUploadDialog
               config={departmentBulkConfig}
               onSuccess={() => { void reloadAll(); }}
@@ -91,7 +127,16 @@ export function DepartmentPage() {
         />
       ) : (
         <DataTable
-          data={items}
+          resetPageKey={sort}
+          toolbar={
+            <ToolbarSelect
+              label="Sort by"
+              value={sort}
+              onValueChange={setSort}
+              options={SORT_OPTIONS}
+            />
+          }
+          data={sortedDepartments}
           columns={columns}
           searchPlaceholder="Search departments..."
           searchValue={query}

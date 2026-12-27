@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-27T13:39:32+00:00",
+  "generatedAt": "2026-12-27T14:32:40+00:00",
   "title": "Design System: Employee Management System",
   "extensions": {
     "colorMeta": {
@@ -546,6 +546,6 @@
   "designMdFingerprint": {
     "algorithm": "sha256",
     "normalization": "lf-v1",
-    "digest": "6ec18e3eff160c8ee4f3cb16660b92953b4cab7f0ca4b13178e2b45f2060b841"
+    "digest": "493a0b22275991b6c884f56865e2c64286bd3cc1f095ec89222bc2ace4fa34b4"
   }
 }

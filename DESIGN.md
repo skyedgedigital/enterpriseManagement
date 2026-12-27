@@ -207,7 +207,7 @@ Inputs use 16px text below 768px and 14px above it. Chalan amounts use aligned f
 
 - **Frame:** a left sidebar (256px, or 48px when collapsed) beside a 56px header and the page content. Below 768px the sidebar becomes a slide-in panel (288px).
 - **Page padding:** 16px on phones, 24px from 768px.
-- **Page order:** page header (title, short description, action on the right), then filters or summary, then the table or form. The header stacks on phones.
+- **Page order:** page header (title, short description, action on the right), then any summary, then the table or form. Search and filters sit on one line directly above the table. The header stacks on phones.
 - **Rhythm:** 8px between a label and its field, 16px between related items, 24px between form groups, and 32px between dashboard sections.
 - **Grids:** forms commonly use one column on phones and two from 640px. Dashboard tiles start at two columns and become three from 1024px.
 - **Tables:** scroll sideways inside their own border on small screens. The Actions column stays fixed on the right.
@@ -265,7 +265,8 @@ Compact and plain, with the action stated in words.
 ### Data table
 The main working component, shared across list pages.
 - **Style:** 8px bordered frame, Column Head header row, ruled rows and a light grey hover.
-- **Behaviour:** optional search above, ten rows per page by default, and a "Showing 1-10 of 42" count with Previous and Next.
+- **Toolbar:** search first (288px), then filters or sorting on the same line, 8px apart, 16px above the table. Each filter carries its own label ("Status: All"); a filter in use has dark medium text. Record counts show in the open list. Filters wrap when space runs out; on phones, search is full width with filters two to a row below it.
+- **Behaviour:** ten rows per page by default, and a "Showing 1-10 of 42" count with Previous and Next.
 - **No matches:** "No results found." centred in the table.
 
 ### Dialogs

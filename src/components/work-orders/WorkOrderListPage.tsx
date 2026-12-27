@@ -13,16 +13,16 @@ import { getStateDisplayName } from '@/lib/sanitize';
 
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { Label } from '@/components/ui/label';
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@/components/ui/select';
 import { PageHeader } from '@/components/shared/PageHeader';
 import { DataTable, type Column } from '@/components/shared/DataTable';
+import { ListFilterBar } from '@/components/shared/ListFilterBar';
+import {
+  NOT_SET_VALUE,
+  applyListFilters,
+  hasActiveFilters,
+  type FilterValues,
+  type ListFilter,
+} from '@/components/shared/listFilters';
 import { LoadingState } from '@/components/shared/LoadingState';
 import { EmptyState } from '@/components/shared/EmptyState';
 import { DeleteDialog } from '@/components/shared/DeleteDialog';
@@ -30,6 +30,23 @@ import { BulkUploadDialog } from '@/components/shared/BulkUploadDialog';
 import { ExportExcelButton } from '@/components/shared/ExportExcelButton';
 import { createWorkOrderBulkConfig } from '@/lib/excel/bulkUpload/masterDataConfigs';
 import { workOrderExportConfig } from '@/lib/excel/bulkUpload/masterDataExportConfigs';
+
+const isExpired = (validTo?: string) => {
+  if (!validTo) return false;
+  return new Date(validTo) < new Date();
+};
+
+/** Every year the work order was valid in, from Valid From to Valid To. */
+const getValidYears = (w: WorkOrder): string[] => {
+  const years = [w.validFrom, w.validTo]
+    .map((d) => Number(/^(\d{4})-/.exec(d ?? '')?.[1]))
+    // Skip mistyped years such as 0201.
+    .filter((y) => y >= 1900 && y < 2200);
+  if (years.length === 0) return [NOT_SET_VALUE];
+  const from = Math.min(...years);
+  const to = Math.max(...years);
+  return Array.from({ length: to - from + 1 }, (_, i) => String(from + i));
+};
 
 export function WorkOrderListPage() {
   const dispatch = useAppDispatch();
@@ -47,7 +64,7 @@ export function WorkOrderListPage() {
   } = useDebouncedCollectionSearch<WorkOrder>('workOrders');
   const departments = useAppSelector((state) => state.departments.items);
   const [deleteTarget, setDeleteTarget] = useState<WorkOrder | null>(null);
-  const [stateFilter, setStateFilter] = useState<string>('all');
+  const [filterValues, setFilterValues] = useState<FilterValues>({});
 
   const workOrderBulkConfig = useMemo(() => createWorkOrderBulkConfig(), []);
 
@@ -55,19 +72,46 @@ export function WorkOrderListPage() {
     dispatch(fetchDepartments());
   }, [dispatch]);
 
-  const stateCounts = useMemo(() => {
-    const c: Record<string, number> = {};
-    items.forEach((w) => {
-      const k = w.state || 'no_state';
-      c[k] = (c[k] || 0) + 1;
-    });
-    return c;
-  }, [items]);
+  const workOrderFilters = useMemo<ListFilter<WorkOrder>[]>(() => {
+    const deptNames = new Map(departments.map((d) => [d.id, d.name]));
+    return [
+      {
+        id: 'status',
+        label: 'Status',
+        getValues: (w) => [isExpired(w.validTo) ? 'expired' : 'active'],
+        getOptionLabel: (v) => (v === 'expired' ? 'Expired' : 'Active'),
+        order: ['active', 'expired'],
+      },
+      {
+        id: 'department',
+        label: 'Department',
+        getValues: (w) => [
+          w.dept && deptNames.has(w.dept) ? w.dept : NOT_SET_VALUE,
+        ],
+        getOptionLabel: (v) => deptNames.get(v) ?? '-',
+      },
+      {
+        id: 'state',
+        label: 'State',
+        getValues: (w) => [
+          w.state && w.state !== 'no_state' ? w.state : NOT_SET_VALUE,
+        ],
+        getOptionLabel: getStateDisplayName,
+      },
+      {
+        id: 'year',
+        label: 'Valid in year',
+        getValues: getValidYears,
+        getOptionLabel: (v) => v,
+      },
+    ];
+  }, [departments]);
 
-  const filteredByState = useMemo(() => {
-    if (stateFilter === 'all') return items;
-    return items.filter((w) => (w.state || 'no_state') === stateFilter);
-  }, [items, stateFilter]);
+  const filteredWorkOrders = useMemo(
+    () => applyListFilters(items, workOrderFilters, filterValues),
+    [items, workOrderFilters, filterValues],
+  );
+  const filtersActive = hasActiveFilters(filterValues);
 
   const handleDelete = async () => {
     if (!deleteTarget) return;
@@ -77,11 +121,6 @@ export function WorkOrderListPage() {
       removeResult(deleteTarget.id);
       setDeleteTarget(null);
     } else toast.error(result.payload as string);
-  };
-
-  const isExpired = (validTo?: string) => {
-    if (!validTo) return false;
-    return new Date(validTo) < new Date();
   };
 
   const getDeptName = (deptId?: string) =>
@@ -137,15 +176,17 @@ export function WorkOrderListPage() {
       <PageHeader
         title='Work Orders'
         description={
-          query.trim()
-            ? `${filteredByState.length} match${filteredByState.length !== 1 ? 'es' : ''}${stateFilter !== 'all' ? ` in ${getStateDisplayName(stateFilter)}` : ''}`
+          filtersActive
+            ? `${filteredWorkOrders.length} of ${allItems.length} work orders`
+            : query.trim()
+            ? `${items.length} match${items.length !== 1 ? 'es' : ''}`
             : `${allItems.length} work order${allItems.length !== 1 ? 's' : ''}`
         }
         action={
           <div className='flex gap-2'>
             <ExportExcelButton
               config={workOrderExportConfig}
-              items={filteredByState}
+              items={filteredWorkOrders}
               context={{ departments }}
             />
             <BulkUploadDialog
@@ -160,32 +201,6 @@ export function WorkOrderListPage() {
         }
       />
 
-      {items.length > 0 && (
-        <div className='flex items-center gap-2'>
-          <Label className='text-sm text-muted-foreground'>
-            Filter by state
-          </Label>
-          <Select value={stateFilter} onValueChange={setStateFilter}>
-            <SelectTrigger className='w-[260px]'>
-              <SelectValue placeholder='All states' />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value='all'>All states ({items.length})</SelectItem>
-              {Object.entries(stateCounts)
-                .filter(([k]) => k !== 'all')
-                .sort(([a], [b]) =>
-                  getStateDisplayName(a).localeCompare(getStateDisplayName(b)),
-                )
-                .map(([key, count]) => (
-                  <SelectItem key={key} value={key}>
-                    {getStateDisplayName(key)} ({count})
-                  </SelectItem>
-                ))}
-            </SelectContent>
-          </Select>
-        </div>
-      )}
-
       {allItems.length === 0 ? (
         <EmptyState
           title='No work orders'
@@ -198,7 +213,17 @@ export function WorkOrderListPage() {
         />
       ) : (
       <DataTable
-        data={filteredByState}
+        resetPageKey={JSON.stringify(filterValues)}
+        toolbar={
+          <ListFilterBar
+            items={items}
+            filters={workOrderFilters}
+            values={filterValues}
+            onChange={setFilterValues}
+          />
+        }
+        emptyText={filtersActive ? 'No records match your search and filters.' : undefined}
+        data={filteredWorkOrders}
         columns={columns}
         searchPlaceholder='Search work orders...'
         searchValue={query}

@@ -11,10 +11,16 @@ import type { Bank } from "@/types";
 import { getBankDisplayName } from "@/lib/sanitize";
 
 import { Button } from "@/components/ui/button";
-import { Label } from "@/components/ui/label";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { PageHeader } from "@/components/shared/PageHeader";
 import { DataTable, type Column } from "@/components/shared/DataTable";
+import { ListFilterBar } from "@/components/shared/ListFilterBar";
+import {
+  NOT_SET_VALUE,
+  applyListFilters,
+  hasActiveFilters,
+  type FilterValues,
+  type ListFilter,
+} from "@/components/shared/listFilters";
 import { DeleteDialog } from "@/components/shared/DeleteDialog";
 import { LoadingState } from "@/components/shared/LoadingState";
 import { EmptyState } from "@/components/shared/EmptyState";
@@ -22,6 +28,25 @@ import { BulkUploadDialog } from "@/components/shared/BulkUploadDialog";
 import { ExportExcelButton } from "@/components/shared/ExportExcelButton";
 import { bankBulkConfig } from "@/lib/excel/bulkUpload/masterDataConfigs";
 import { bankExportConfig } from "@/lib/excel/bulkUpload/masterDataExportConfigs";
+
+/** "ANDHRA BANK (BISTUPUR) [1067]" → "ANDHRA BANK", so all branches of a bank group together. */
+const getBankGroup = (bank: Bank) =>
+  getBankDisplayName(bank.name || "")
+    .replace(/\s*[([].*$/, "")
+    .trim()
+    .toUpperCase();
+
+const BANK_FILTERS: ListFilter<Bank>[] = [
+  {
+    id: "bank",
+    label: "Bank",
+    getValues: (b) => {
+      const group = getBankGroup(b);
+      return [group && group !== "-" ? group : NOT_SET_VALUE];
+    },
+    getOptionLabel: (v) => v,
+  },
+];
 
 export function BankPage() {
   const navigate = useNavigate();
@@ -38,21 +63,13 @@ export function BankPage() {
     reloadAll,
   } = useDebouncedCollectionSearch<Bank>("banks");
   const [deleteTarget, setDeleteTarget] = useState<Bank | null>(null);
-  const [bankFilter, setBankFilter] = useState<string>("all");
+  const [filterValues, setFilterValues] = useState<FilterValues>({});
 
-  const bankCounts = useMemo(() => {
-    const c: Record<string, number> = {};
-    items.forEach((b) => {
-      const k = b.name || "";
-      c[k] = (c[k] || 0) + 1;
-    });
-    return c;
-  }, [items]);
-
-  const filteredBanks = useMemo(() => {
-    if (bankFilter === "all") return items;
-    return items.filter((b) => (b.name || "") === bankFilter);
-  }, [items, bankFilter]);
+  const filteredBanks = useMemo(
+    () => applyListFilters(items, BANK_FILTERS, filterValues),
+    [items, filterValues],
+  );
+  const filtersActive = hasActiveFilters(filterValues);
 
   const sortedBanks = useMemo(
     () =>
@@ -87,10 +104,10 @@ export function BankPage() {
   return (
     <div className="space-y-6">
       <PageHeader title="Banks" description={
-        query.trim()
-          ? bankFilter === "all"
-            ? `${items.length} match${items.length !== 1 ? "es" : ""}`
-            : `${getBankDisplayName(bankFilter)} — ${filteredBanks.length} branch(es)`
+        filtersActive
+          ? `${filteredBanks.length} of ${allItems.length} banks`
+          : query.trim()
+          ? `${items.length} match${items.length !== 1 ? "es" : ""}`
           : `Manage bank details (${allItems.length} total)`
       } action={
         <div className="flex gap-2">
@@ -104,29 +121,20 @@ export function BankPage() {
         </div>
       } />
 
-      {items.length > 0 && (
-        <div className="flex items-center gap-2">
-          <Label className="text-sm text-muted-foreground">Filter by bank</Label>
-          <Select value={bankFilter} onValueChange={setBankFilter}>
-            <SelectTrigger className="w-[260px]">
-              <SelectValue placeholder="All banks" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="all">All banks ({items.length})</SelectItem>
-              {Object.entries(bankCounts)
-                .sort(([a], [b]) => getBankDisplayName(a).localeCompare(getBankDisplayName(b)))
-                .map(([key, count]) => (
-                  <SelectItem key={key} value={key}>{getBankDisplayName(key)} ({count})</SelectItem>
-                ))}
-            </SelectContent>
-          </Select>
-        </div>
-      )}
-
       {allItems.length === 0 ? (
         <EmptyState title="No banks" description="Add your first bank to get started." action={<Button onClick={() => navigate("/banks/new")}><Plus className="h-4 w-4" /> Add Bank</Button>} />
       ) : (
       <DataTable
+        resetPageKey={JSON.stringify(filterValues)}
+        toolbar={
+          <ListFilterBar
+            items={items}
+            filters={BANK_FILTERS}
+            values={filterValues}
+            onChange={setFilterValues}
+          />
+        }
+        emptyText={filtersActive ? "No records match your search and filters." : undefined}
         data={sortedBanks}
         columns={columns}
         searchPlaceholder="Search by branch or IFSC..."

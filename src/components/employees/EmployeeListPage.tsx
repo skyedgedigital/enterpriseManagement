@@ -19,6 +19,14 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { PageHeader } from "@/components/shared/PageHeader";
 import { DataTable, type Column } from "@/components/shared/DataTable";
+import { ListFilterBar } from "@/components/shared/ListFilterBar";
+import {
+  NOT_SET_VALUE,
+  applyListFilters,
+  hasActiveFilters,
+  type FilterValues,
+  type ListFilter,
+} from "@/components/shared/listFilters";
 import { DeleteDialog } from "@/components/shared/DeleteDialog";
 import { LoadingState } from "@/components/shared/LoadingState";
 import { EmptyState } from "@/components/shared/EmptyState";
@@ -48,6 +56,7 @@ export function EmployeeListPage() {
   const esiLocations = useAppSelector((state) => state.esiLocations.items);
   const workOrders = useAppSelector((state) => state.workOrders.items);
   const [deleteTarget, setDeleteTarget] = useState<Employee | null>(null);
+  const [filterValues, setFilterValues] = useState<FilterValues>({});
 
   const employeeBulkConfig = useMemo(() => createEmployeeBulkConfig(), []);
 
@@ -59,6 +68,49 @@ export function EmployeeListPage() {
     dispatch(fetchEsiLocations());
     dispatch(fetchWorkOrders());
   }, [dispatch]);
+
+  const employeeFilters = useMemo<ListFilter<Employee>[]>(() => {
+    const deptNames = new Map(departments.map((d) => [d.id, d.name]));
+    const desigNames = new Map(designations.map((d) => [d.id, d.designation]));
+    const siteNames = new Map(sites.map((s) => [s.id, s.name]));
+    // An ID that no longer exists shows as "-" in the table, so it counts as not set.
+    const known = (names: Map<string, string>, id?: string) => [
+      id && names.has(id) ? id : NOT_SET_VALUE,
+    ];
+    return [
+      {
+        id: "status",
+        label: "Status",
+        getValues: (e) => [e.workingStatus ? "active" : "inactive"],
+        getOptionLabel: (v) => (v === "active" ? "Active" : "Inactive"),
+        order: ["active", "inactive"],
+      },
+      {
+        id: "department",
+        label: "Department",
+        getValues: (e) => known(deptNames, e.department),
+        getOptionLabel: (v) => deptNames.get(v) ?? "-",
+      },
+      {
+        id: "designation",
+        label: "Designation",
+        getValues: (e) => known(desigNames, e.designation),
+        getOptionLabel: (v) => desigNames.get(v) ?? "-",
+      },
+      {
+        id: "site",
+        label: "Site",
+        getValues: (e) => known(siteNames, e.site),
+        getOptionLabel: (v) => siteNames.get(v) ?? "-",
+      },
+    ];
+  }, [departments, designations, sites]);
+
+  const filteredEmployees = useMemo(
+    () => applyListFilters(items, employeeFilters, filterValues),
+    [items, employeeFilters, filterValues],
+  );
+  const filtersActive = hasActiveFilters(filterValues);
 
   const getDeptName = (id?: string) => departments.find((d) => d.id === id)?.name ?? "-";
   const getDesigName = (id?: string) => designations.find((d) => d.id === id)?.designation ?? "-";
@@ -100,7 +152,9 @@ export function EmployeeListPage() {
       <PageHeader
         title="Employees"
         description={
-          query.trim()
+          filtersActive
+            ? `${filteredEmployees.length} of ${allItems.length} employees`
+            : query.trim()
             ? `${items.length} match${items.length !== 1 ? "es" : ""}`
             : `${allItems.length} employee${allItems.length !== 1 ? "s" : ""} total`
         }
@@ -108,7 +162,7 @@ export function EmployeeListPage() {
           <div className="flex gap-2">
             <ExportExcelButton
               config={employeeExportConfig}
-              items={items}
+              items={filteredEmployees}
               context={{
                 departments,
                 designations,
@@ -151,7 +205,17 @@ export function EmployeeListPage() {
         />
       ) : (
         <DataTable
-          data={items}
+          resetPageKey={JSON.stringify(filterValues)}
+          toolbar={
+            <ListFilterBar
+              items={items}
+              filters={employeeFilters}
+              values={filterValues}
+              onChange={setFilterValues}
+            />
+          }
+          emptyText={filtersActive ? "No records match your search and filters." : undefined}
+          data={filteredEmployees}
           columns={columns}
         searchPlaceholder="Search by name or code..."
         searchValue={query}

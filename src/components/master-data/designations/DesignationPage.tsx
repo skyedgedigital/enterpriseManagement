@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { toast } from "sonner";
 import { Plus, Pencil, Trash2 } from "lucide-react";
@@ -15,11 +15,45 @@ import { PageHeader } from "@/components/shared/PageHeader";
 import { LoadingState } from "@/components/shared/LoadingState";
 import { EmptyState } from "@/components/shared/EmptyState";
 import { DataTable, type Column } from "@/components/shared/DataTable";
+import { ListFilterBar } from "@/components/shared/ListFilterBar";
+import {
+  applyListFilters,
+  hasActiveFilters,
+  type FilterValues,
+  type ListFilter,
+} from "@/components/shared/listFilters";
 import { DeleteDialog } from "@/components/shared/DeleteDialog";
 import { BulkUploadDialog } from "@/components/shared/BulkUploadDialog";
 import { ExportExcelButton } from "@/components/shared/ExportExcelButton";
 import { designationBulkConfig } from "@/lib/excel/bulkUpload/masterDataConfigs";
 import { designationExportConfig } from "@/lib/excel/bulkUpload/masterDataExportConfigs";
+
+const PAY_RATE_BANDS = [
+  { value: "below-500", label: "Below 500", min: -Infinity, max: 500 },
+  { value: "500-749", label: "500 to 749.99", min: 500, max: 750 },
+  { value: "750-999", label: "750 to 999.99", min: 750, max: 1000 },
+  { value: "1000-up", label: "1000 and above", min: 1000, max: Infinity },
+];
+
+const DESIGNATION_FILTERS: ListFilter<Designation>[] = [
+  {
+    id: "payRate",
+    label: "Pay rate",
+    getValues: (d) => {
+      const rate = Number(d.payRate || 0);
+      return PAY_RATE_BANDS.filter((b) => rate >= b.min && rate < b.max).map((b) => b.value);
+    },
+    getOptionLabel: (v) => PAY_RATE_BANDS.find((b) => b.value === v)?.label ?? v,
+    order: PAY_RATE_BANDS.map((b) => b.value),
+  },
+  {
+    id: "da",
+    label: "DA",
+    getValues: (d) => [Number(d.da || 0) > 0 ? "with-da" : "no-da"],
+    getOptionLabel: (v) => (v === "with-da" ? "With DA" : "No DA"),
+    order: ["with-da", "no-da"],
+  },
+];
 
 export function DesignationPage() {
   const navigate = useNavigate();
@@ -36,6 +70,12 @@ export function DesignationPage() {
     reloadAll,
   } = useDebouncedCollectionSearch<Designation>("designations");
   const [deleteTarget, setDeleteTarget] = useState<Designation | null>(null);
+  const [filterValues, setFilterValues] = useState<FilterValues>({});
+  const filteredDesignations = useMemo(
+    () => applyListFilters(items, DESIGNATION_FILTERS, filterValues),
+    [items, filterValues],
+  );
+  const filtersActive = hasActiveFilters(filterValues);
 
   const handleDelete = async () => {
     if (!deleteTarget) return;
@@ -62,13 +102,15 @@ export function DesignationPage() {
       <PageHeader
         title="Designations"
         description={
-          query.trim()
+          filtersActive
+            ? `${filteredDesignations.length} of ${allItems.length} designations`
+            : query.trim()
             ? `${items.length} match${items.length !== 1 ? "es" : ""}`
             : `${allItems.length} designation${allItems.length !== 1 ? "s" : ""} total`
         }
         action={
           <div className="flex gap-2">
-            <ExportExcelButton config={designationExportConfig} items={items} />
+            <ExportExcelButton config={designationExportConfig} items={filteredDesignations} />
             <BulkUploadDialog
               config={designationBulkConfig}
               onSuccess={() => { void reloadAll(); }}
@@ -90,7 +132,17 @@ export function DesignationPage() {
         />
       ) : (
       <DataTable
-        data={items}
+        resetPageKey={JSON.stringify(filterValues)}
+        toolbar={
+          <ListFilterBar
+            items={items}
+            filters={DESIGNATION_FILTERS}
+            values={filterValues}
+            onChange={setFilterValues}
+          />
+        }
+        emptyText={filtersActive ? "No records match your search and filters." : undefined}
+        data={filteredDesignations}
         columns={columns}
         searchPlaceholder="Search designations..."
         searchValue={query}
