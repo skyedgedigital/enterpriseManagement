@@ -1,0 +1,551 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-27T13:39:32+00:00",
+  "title": "Design System: Employee Management System",
+  "extensions": {
+    "colorMeta": {
+      "background": {
+        "role": "neutral",
+        "displayName": "Page Grey",
+        "canonical": "oklch(0.985 0.002 260)",
+        "tonalRamp": [
+          "oklch(0.15 0.0009 260)",
+          "oklch(0.27 0.0014 260)",
+          "oklch(0.39 0.0018 260)",
+          "oklch(0.5 0.002 260)",
+          "oklch(0.61 0.002 260)",
+          "oklch(0.73 0.0015 260)",
+          "oklch(0.84 0.0009 260)",
+          "oklch(0.95 0.0004 260)"
+        ]
+      },
+      "foreground": {
+        "role": "neutral",
+        "displayName": "Register Ink",
+        "canonical": "oklch(0.21 0.01 260)",
+        "tonalRamp": [
+          "oklch(0.15 0.0045 260)",
+          "oklch(0.27 0.007 260)",
+          "oklch(0.39 0.009 260)",
+          "oklch(0.5 0.01 260)",
+          "oklch(0.61 0.01 260)",
+          "oklch(0.73 0.0075 260)",
+          "oklch(0.84 0.0045 260)",
+          "oklch(0.95 0.002 260)"
+        ]
+      },
+      "card": {
+        "role": "neutral",
+        "displayName": "Paper White",
+        "canonical": "oklch(1 0 0)",
+        "tonalRamp": [
+          "oklch(0.15 0.0 0)",
+          "oklch(0.27 0.0 0)",
+          "oklch(0.39 0.0 0)",
+          "oklch(0.5 0.0 0)",
+          "oklch(0.61 0.0 0)",
+          "oklch(0.73 0.0 0)",
+          "oklch(0.84 0.0 0)",
+          "oklch(0.95 0.0 0)"
+        ]
+      },
+      "primary": {
+        "role": "primary",
+        "displayName": "Ledger Blue",
+        "canonical": "oklch(0.52 0.14 252)",
+        "tonalRamp": [
+          "oklch(0.15 0.063 252)",
+          "oklch(0.27 0.098 252)",
+          "oklch(0.39 0.126 252)",
+          "oklch(0.5 0.14 252)",
+          "oklch(0.61 0.14 252)",
+          "oklch(0.73 0.105 252)",
+          "oklch(0.84 0.063 252)",
+          "oklch(0.95 0.028 252)"
+        ]
+      },
+      "primary-foreground": {
+        "role": "neutral",
+        "displayName": "Primary Text",
+        "canonical": "oklch(0.99 0 0)",
+        "tonalRamp": [
+          "oklch(0.15 0.0 0)",
+          "oklch(0.27 0.0 0)",
+          "oklch(0.39 0.0 0)",
+          "oklch(0.5 0.0 0)",
+          "oklch(0.61 0.0 0)",
+          "oklch(0.73 0.0 0)",
+          "oklch(0.84 0.0 0)",
+          "oklch(0.95 0.0 0)"
+        ]
+      },
+      "chalan-blue": {
+        "role": "secondary",
+        "displayName": "Chalan Blue",
+        "canonical": "#4A90E2",
+        "tonalRamp": [
+          "oklch(0.15 0.063 252)",
+          "oklch(0.27 0.098 252)",
+          "oklch(0.39 0.126 252)",
+          "oklch(0.5 0.14 252)",
+          "oklch(0.61 0.14 252)",
+          "oklch(0.73 0.105 252)",
+          "oklch(0.84 0.063 252)",
+          "oklch(0.95 0.028 252)"
+        ]
+      },
+      "excel": {
+        "role": "tertiary",
+        "displayName": "Excel Green",
+        "canonical": "#107C41",
+        "tonalRamp": [
+          "oklch(0.15 0.0585 152)",
+          "oklch(0.27 0.091 152)",
+          "oklch(0.39 0.117 152)",
+          "oklch(0.5 0.13 152)",
+          "oklch(0.61 0.13 152)",
+          "oklch(0.73 0.0975 152)",
+          "oklch(0.84 0.0585 152)",
+          "oklch(0.95 0.026 152)"
+        ]
+      },
+      "excel-hover": {
+        "role": "tertiary",
+        "displayName": "Excel Green Hover",
+        "canonical": "#0e6b38",
+        "tonalRamp": [
+          "oklch(0.15 0.054 152)",
+          "oklch(0.27 0.084 152)",
+          "oklch(0.39 0.108 152)",
+          "oklch(0.5 0.12 152)",
+          "oklch(0.61 0.12 152)",
+          "oklch(0.73 0.09 152)",
+          "oklch(0.84 0.054 152)",
+          "oklch(0.95 0.024 152)"
+        ]
+      },
+      "destructive": {
+        "role": "tertiary",
+        "displayName": "Alert Red",
+        "canonical": "oklch(0.577 0.245 27.325)",
+        "tonalRamp": [
+          "oklch(0.15 0.1103 27.325)",
+          "oklch(0.27 0.1715 27.325)",
+          "oklch(0.39 0.2205 27.325)",
+          "oklch(0.5 0.245 27.325)",
+          "oklch(0.61 0.245 27.325)",
+          "oklch(0.73 0.1837 27.325)",
+          "oklch(0.84 0.1103 27.325)",
+          "oklch(0.95 0.049 27.325)"
+        ]
+      },
+      "secondary": {
+        "role": "neutral",
+        "displayName": "Quiet Fill",
+        "canonical": "oklch(0.965 0.003 260)",
+        "tonalRamp": [
+          "oklch(0.15 0.0014 260)",
+          "oklch(0.27 0.0021 260)",
+          "oklch(0.39 0.0027 260)",
+          "oklch(0.5 0.003 260)",
+          "oklch(0.61 0.003 260)",
+          "oklch(0.73 0.0023 260)",
+          "oklch(0.84 0.0014 260)",
+          "oklch(0.95 0.0006 260)"
+        ]
+      },
+      "secondary-foreground": {
+        "role": "neutral",
+        "displayName": "Secondary Text",
+        "canonical": "oklch(0.35 0.01 260)",
+        "tonalRamp": [
+          "oklch(0.15 0.0045 260)",
+          "oklch(0.27 0.007 260)",
+          "oklch(0.39 0.009 260)",
+          "oklch(0.5 0.01 260)",
+          "oklch(0.61 0.01 260)",
+          "oklch(0.73 0.0075 260)",
+          "oklch(0.84 0.0045 260)",
+          "oklch(0.95 0.002 260)"
+        ]
+      },
+      "muted": {
+        "role": "neutral",
+        "displayName": "Quiet Fill (Muted)",
+        "canonical": "oklch(0.965 0.003 260)",
+        "tonalRamp": [
+          "oklch(0.15 0.0014 260)",
+          "oklch(0.27 0.0021 260)",
+          "oklch(0.39 0.0027 260)",
+          "oklch(0.5 0.003 260)",
+          "oklch(0.61 0.003 260)",
+          "oklch(0.73 0.0023 260)",
+          "oklch(0.84 0.0014 260)",
+          "oklch(0.95 0.0006 260)"
+        ]
+      },
+      "muted-foreground": {
+        "role": "neutral",
+        "displayName": "Pencil Grey",
+        "canonical": "oklch(0.52 0.01 260)",
+        "tonalRamp": [
+          "oklch(0.15 0.0045 260)",
+          "oklch(0.27 0.007 260)",
+          "oklch(0.39 0.009 260)",
+          "oklch(0.5 0.01 260)",
+          "oklch(0.61 0.01 260)",
+          "oklch(0.73 0.0075 260)",
+          "oklch(0.84 0.0045 260)",
+          "oklch(0.95 0.002 260)"
+        ]
+      },
+      "accent": {
+        "role": "neutral",
+        "displayName": "Quiet Fill (Hover)",
+        "canonical": "oklch(0.955 0.004 260)",
+        "tonalRamp": [
+          "oklch(0.15 0.0018 260)",
+          "oklch(0.27 0.0028 260)",
+          "oklch(0.39 0.0036 260)",
+          "oklch(0.5 0.004 260)",
+          "oklch(0.61 0.004 260)",
+          "oklch(0.73 0.003 260)",
+          "oklch(0.84 0.0018 260)",
+          "oklch(0.95 0.0008 260)"
+        ]
+      },
+      "accent-foreground": {
+        "role": "neutral",
+        "displayName": "Hover Text",
+        "canonical": "oklch(0.28 0.01 260)",
+        "tonalRamp": [
+          "oklch(0.15 0.0045 260)",
+          "oklch(0.27 0.007 260)",
+          "oklch(0.39 0.009 260)",
+          "oklch(0.5 0.01 260)",
+          "oklch(0.61 0.01 260)",
+          "oklch(0.73 0.0075 260)",
+          "oklch(0.84 0.0045 260)",
+          "oklch(0.95 0.002 260)"
+        ]
+      },
+      "border": {
+        "role": "neutral",
+        "displayName": "Ruled Line",
+        "canonical": "oklch(0.915 0.004 260)",
+        "tonalRamp": [
+          "oklch(0.15 0.0018 260)",
+          "oklch(0.27 0.0028 260)",
+          "oklch(0.39 0.0036 260)",
+          "oklch(0.5 0.004 260)",
+          "oklch(0.61 0.004 260)",
+          "oklch(0.73 0.003 260)",
+          "oklch(0.84 0.0018 260)",
+          "oklch(0.95 0.0008 260)"
+        ]
+      },
+      "ring": {
+        "role": "neutral",
+        "displayName": "Focus Grey",
+        "canonical": "oklch(0.65 0.01 260)",
+        "tonalRamp": [
+          "oklch(0.15 0.0045 260)",
+          "oklch(0.27 0.007 260)",
+          "oklch(0.39 0.009 260)",
+          "oklch(0.5 0.01 260)",
+          "oklch(0.61 0.01 260)",
+          "oklch(0.73 0.0075 260)",
+          "oklch(0.84 0.0045 260)",
+          "oklch(0.95 0.002 260)"
+        ]
+      },
+      "table-head": {
+        "role": "neutral",
+        "displayName": "Column Head",
+        "canonical": "oklch(0.975 0.003 260)",
+        "tonalRamp": [
+          "oklch(0.15 0.0014 260)",
+          "oklch(0.27 0.0021 260)",
+          "oklch(0.39 0.0027 260)",
+          "oklch(0.5 0.003 260)",
+          "oklch(0.61 0.003 260)",
+          "oklch(0.73 0.0023 260)",
+          "oklch(0.84 0.0014 260)",
+          "oklch(0.95 0.0006 260)"
+        ]
+      },
+      "sidebar": {
+        "role": "neutral",
+        "displayName": "Sidebar Surface",
+        "canonical": "oklch(0.99 0.001 260)",
+        "tonalRamp": [
+          "oklch(0.15 0.0005 260)",
+          "oklch(0.27 0.0007 260)",
+          "oklch(0.39 0.0009 260)",
+          "oklch(0.5 0.001 260)",
+          "oklch(0.61 0.001 260)",
+          "oklch(0.73 0.0008 260)",
+          "oklch(0.84 0.0005 260)",
+          "oklch(0.95 0.0002 260)"
+        ]
+      },
+      "sidebar-foreground": {
+        "role": "neutral",
+        "displayName": "Sidebar Text",
+        "canonical": "oklch(0.38 0.01 260)",
+        "tonalRamp": [
+          "oklch(0.15 0.0045 260)",
+          "oklch(0.27 0.007 260)",
+          "oklch(0.39 0.009 260)",
+          "oklch(0.5 0.01 260)",
+          "oklch(0.61 0.01 260)",
+          "oklch(0.73 0.0075 260)",
+          "oklch(0.84 0.0045 260)",
+          "oklch(0.95 0.002 260)"
+        ]
+      },
+      "sidebar-active": {
+        "role": "neutral",
+        "displayName": "Sidebar Active Item",
+        "canonical": "oklch(0.945 0.004 260)",
+        "tonalRamp": [
+          "oklch(0.15 0.0018 260)",
+          "oklch(0.27 0.0028 260)",
+          "oklch(0.39 0.0036 260)",
+          "oklch(0.5 0.004 260)",
+          "oklch(0.61 0.004 260)",
+          "oklch(0.73 0.003 260)",
+          "oklch(0.84 0.0018 260)",
+          "oklch(0.95 0.0008 260)"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Page title, one per page."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Dialog titles, section headings and empty states."
+      },
+      "card-title": {
+        "displayName": "Card title",
+        "purpose": "Card headings."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Table cells, descriptions and most text."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Form labels and buttons."
+      },
+      "caption": {
+        "displayName": "Caption",
+        "purpose": "Badges and small supporting text."
+      }
+    },
+    "shadows": [
+      {
+        "name": "control",
+        "value": "0 1px 2px 0 rgb(0 0 0 / 0.05)",
+        "purpose": "inputs, selects and outline buttons."
+      },
+      {
+        "name": "card",
+        "value": "0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1)",
+        "purpose": "cards at rest."
+      },
+      {
+        "name": "raised",
+        "value": "0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1)",
+        "purpose": "menus, chalan cards and clickable dashboard tiles on hover."
+      },
+      {
+        "name": "dialog",
+        "value": "0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1)",
+        "purpose": "dialogs, over a 50% black backdrop."
+      },
+      {
+        "name": "header",
+        "value": "0 1px 2px oklch(0 0 0 / 0.04)",
+        "purpose": "the top bar."
+      }
+    ],
+    "motion": [
+      {
+        "name": "control",
+        "value": "150ms cubic-bezier(0.4, 0, 0.2, 1)",
+        "purpose": "Button, input and row state changes."
+      },
+      {
+        "name": "sidebar",
+        "value": "200ms linear",
+        "purpose": "Sidebar collapse and expand."
+      },
+      {
+        "name": "dialog",
+        "value": "200ms",
+        "purpose": "Dialog fade with a 95% to 100% scale."
+      },
+      {
+        "name": "sheet",
+        "value": "500ms open, 300ms close, ease-in-out",
+        "purpose": "Slide-in panels."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "sm",
+        "value": "640px"
+      },
+      {
+        "name": "md",
+        "value": "768px"
+      },
+      {
+        "name": "lg",
+        "value": "1024px"
+      },
+      {
+        "name": "xl",
+        "value": "1280px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "The main action on a screen.",
+      "html": "<button class=\"ds-btn-primary\">Save</button>",
+      "css": ".ds-btn-primary{font-family:ui-sans-serif,system-ui,sans-serif;display:inline-flex;align-items:center;justify-content:center;gap:8px;height:36px;padding:8px 16px;box-sizing:border-box;border-radius:8px;border:0;font-size:14px;font-weight:500;line-height:20px;white-space:nowrap;cursor:pointer;transition:all .15s cubic-bezier(.4,0,.2,1);outline:none;background:var(--primary);color:var(--primary-foreground);}.ds-btn-primary:hover{background:color-mix(in oklab,var(--primary) 90%,transparent)}.ds-btn-primary:active{background:color-mix(in oklab,var(--primary) 90%,transparent)}.ds-btn-primary:focus-visible{box-shadow:0 0 0 3px color-mix(in oklab,var(--ring) 50%,transparent)}.ds-btn-primary:disabled{opacity:.5;pointer-events:none}"
+    },
+    {
+      "name": "Outline Button",
+      "kind": "button",
+      "refersTo": "button-outline",
+      "description": "Other actions beside the main one.",
+      "html": "<button class=\"ds-btn-outline\">Cancel</button>",
+      "css": ".ds-btn-outline{font-family:ui-sans-serif,system-ui,sans-serif;display:inline-flex;align-items:center;justify-content:center;gap:8px;height:36px;padding:8px 16px;box-sizing:border-box;border-radius:8px;border:0;font-size:14px;font-weight:500;line-height:20px;white-space:nowrap;cursor:pointer;transition:all .15s cubic-bezier(.4,0,.2,1);outline:none;background:var(--background);color:var(--foreground);border:1px solid var(--border);box-shadow:0 1px 2px 0 rgb(0 0 0 / 0.05);}.ds-btn-outline:hover{background:var(--accent);color:var(--accent-foreground)}.ds-btn-outline:active{background:var(--accent);color:var(--accent-foreground)}.ds-btn-outline:focus-visible{box-shadow:0 0 0 3px color-mix(in oklab,var(--ring) 50%,transparent)}.ds-btn-outline:disabled{opacity:.5;pointer-events:none}"
+    },
+    {
+      "name": "Destructive Button",
+      "kind": "button",
+      "refersTo": "button-destructive",
+      "description": "Confirmed deletes only.",
+      "html": "<button class=\"ds-btn-destructive\">Delete</button>",
+      "css": ".ds-btn-destructive{font-family:ui-sans-serif,system-ui,sans-serif;display:inline-flex;align-items:center;justify-content:center;gap:8px;height:36px;padding:8px 16px;box-sizing:border-box;border-radius:8px;border:0;font-size:14px;font-weight:500;line-height:20px;white-space:nowrap;cursor:pointer;transition:all .15s cubic-bezier(.4,0,.2,1);outline:none;background:var(--destructive);color:#fff;}.ds-btn-destructive:hover{background:color-mix(in oklab,var(--destructive) 90%,transparent)}.ds-btn-destructive:active{background:color-mix(in oklab,var(--destructive) 90%,transparent)}.ds-btn-destructive:focus-visible{box-shadow:0 0 0 3px color-mix(in oklab,var(--ring) 50%,transparent)}.ds-btn-destructive:disabled{opacity:.5;pointer-events:none}"
+    },
+    {
+      "name": "Excel Button",
+      "kind": "button",
+      "refersTo": "button-excel",
+      "description": "Excel export only.",
+      "html": "<button class=\"ds-btn-excel\">Export Excel</button>",
+      "css": ".ds-btn-excel{font-family:ui-sans-serif,system-ui,sans-serif;display:inline-flex;align-items:center;justify-content:center;gap:8px;height:36px;padding:8px 16px;box-sizing:border-box;border-radius:8px;border:0;font-size:14px;font-weight:500;line-height:20px;white-space:nowrap;cursor:pointer;transition:all .15s cubic-bezier(.4,0,.2,1);outline:none;background:#107c41;color:#fff;border:1px solid rgb(10 85 48 / .25);box-shadow:0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1);}.ds-btn-excel:hover{background:#0e6b38}.ds-btn-excel:active{background:#0e6b38}.ds-btn-excel:focus-visible{box-shadow:0 0 0 3px color-mix(in oklab,var(--ring) 50%,transparent)}.ds-btn-excel:disabled{opacity:.5;pointer-events:none}"
+    },
+    {
+      "name": "Text Input",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "Label above a 36px field.",
+      "html": "<label class=\"ds-field\"><span class=\"ds-field-label\">Location</span><input class=\"ds-input\" placeholder=\"Site / area\"></label>",
+      "css": ".ds-field{font-family:ui-sans-serif,system-ui,sans-serif;display:grid;gap:8px;color:var(--foreground)}.ds-field-label{font-size:14px;font-weight:500;line-height:1}.ds-input{font:inherit;font-size:16px;height:36px;width:100%;box-sizing:border-box;padding:4px 12px;border:1px solid var(--input);border-radius:8px;background:transparent;color:inherit;box-shadow:0 1px 2px 0 rgb(0 0 0 / 0.05);outline:none;transition:color .15s,box-shadow .15s}@media(min-width:768px){.ds-input{font-size:14px}}.ds-input::placeholder{color:var(--muted-foreground)}.ds-input:focus-visible{border-color:var(--ring);box-shadow:0 0 0 3px color-mix(in oklab,var(--ring) 50%,transparent)}"
+    },
+    {
+      "name": "Badge",
+      "kind": "chip",
+      "refersTo": "badge",
+      "description": "Neutral status or active filter.",
+      "html": "<span class=\"ds-badge\">Not verified</span>",
+      "css": ".ds-badge{font-family:ui-sans-serif,system-ui,sans-serif;display:inline-flex;align-items:center;padding:2px 8px;border:1px solid transparent;border-radius:9999px;background:var(--secondary);color:var(--secondary-foreground);font-size:12px;font-weight:500;line-height:16px;white-space:nowrap}"
+    },
+    {
+      "name": "Card",
+      "kind": "card",
+      "refersTo": "card",
+      "description": "White container for a group of related content.",
+      "html": "<section class=\"ds-card\"><h3 class=\"ds-card-title\">Employment</h3><p class=\"ds-card-text\">Department, designation and site.</p></section>",
+      "css": ".ds-card{font-family:ui-sans-serif,system-ui,sans-serif;padding:24px;background:var(--card);color:var(--card-foreground);border:1px solid var(--border);border-radius:14px;box-shadow:0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1)}.ds-card-title{margin:0 0 8px;font-size:16px;font-weight:600;line-height:1}.ds-card-text{margin:0;font-size:14px;line-height:20px;color:var(--muted-foreground)}"
+    },
+    {
+      "name": "Sidebar Navigation",
+      "kind": "nav",
+      "refersTo": "nav-item-active",
+      "description": "Role-based links; the active item is grey, not blue.",
+      "html": "<nav class=\"ds-nav\"><a class=\"ds-nav-item\" aria-current=\"page\" href=\"#\">Chalans</a><a class=\"ds-nav-item\" href=\"#\">Invoices</a></nav>",
+      "css": ".ds-nav{font-family:ui-sans-serif,system-ui,sans-serif;display:grid;gap:4px;width:240px;padding:8px;background:var(--sidebar)}.ds-nav-item{display:flex;align-items:center;height:32px;padding:0 8px;box-sizing:border-box;border-radius:8px;color:var(--sidebar-foreground);font-size:14px;text-decoration:none;outline:none}.ds-nav-item:hover,.ds-nav-item:active{background:var(--sidebar-accent);color:var(--sidebar-accent-foreground)}.ds-nav-item:focus-visible{box-shadow:0 0 0 2px var(--sidebar-ring)}.ds-nav-item[aria-current=page]{background:oklch(0.945 0.004 260);color:oklch(0.25 0.01 260);font-weight:600}"
+    },
+    {
+      "name": "Chalan Card",
+      "kind": "custom",
+      "refersTo": "chalan-header",
+      "description": "Signature record card for chalan screens.",
+      "html": "<article class=\"ds-chalan\"><header class=\"ds-chalan-head\">Chalan number: CH-2026-001</header><dl class=\"ds-chalan-body\"><div><dt>Date</dt><dd>05 Dec 2026</dd></div><div><dt>Total</dt><dd class=\"ds-chalan-total\">₹1,25,000</dd></div></dl></article>",
+      "css": ".ds-chalan{font-family:ui-sans-serif,system-ui,sans-serif;overflow:hidden;background:var(--card);color:var(--foreground);border:1px solid var(--border);border-radius:14px;box-shadow:0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1)}.ds-chalan-head{padding:8px;background:#4A90E2;color:#fff;font-size:16px;font-weight:600;letter-spacing:-.025em}.ds-chalan-body{display:grid;grid-template-columns:1fr 1fr;gap:8px 32px;margin:0;padding:16px 24px 24px;font-size:14px;line-height:20px}.ds-chalan-body dt{color:var(--muted-foreground)}.ds-chalan-body dd{margin:0;font-weight:500}.ds-chalan-body .ds-chalan-total{color:#4A90E2;font-size:16px;font-weight:700;font-variant-numeric:tabular-nums}"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Site Office Register",
+    "overview": "The interface works like a well-kept register in a contractor's site office: calm, plain and orderly. Records come first. Pale, cool-grey surfaces hold white cards and ruled tables, and dark text carries the information. Decoration stays out of the way.\n\nColour is spent sparingly, so it means something when it appears. Dark blue marks the main action, lighter blue marks chalan work, and green marks Excel export. Everything else stays neutral.\n\nThe system is built on shadcn/ui (New York style), Tailwind CSS v4 and Lucide icons. Only the light theme is in use. Dark values exist in `src/index.css`, but nothing in the app turns them on.",
+    "keyCharacteristics": [
+      "White cards and ruled tables on a pale, cool-grey page",
+      "One dark blue for main actions",
+      "Lighter blue reserved for chalan screens",
+      "Compact 14px text and 36px controls",
+      "Thin borders with very soft shadows",
+      "The same page header, table, form and dialog patterns for every role"
+    ],
+    "rules": [
+      {
+        "name": "The One Main Action Rule",
+        "body": "Ledger Blue marks the main action. Other actions on the same screen use outline, secondary or ghost buttons.",
+        "section": "colors"
+      },
+      {
+        "name": "The Chalan Blue Rule",
+        "body": "Chalan Blue belongs to chalan work only. It never replaces Ledger Blue elsewhere.",
+        "section": "colors"
+      },
+      {
+        "name": "The Green Means Excel Rule",
+        "body": "The `excel` button is only for Excel export.",
+        "section": "colors"
+      },
+      {
+        "name": "The 16px Phone Input Rule",
+        "body": "Text inputs stay at 16px on phones, so iPhones don't zoom in when a field is tapped.",
+        "section": "typography"
+      },
+      {
+        "name": "The Border First Rule",
+        "body": "Separate content with a border or a grey fill before adding a shadow.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "Do use the colour tokens in `src/index.css` instead of new hex values.",
+      "Do reuse `PageHeader`, `DataTable`, `LoadingState`, `EmptyState` and `DeleteDialog` before building something new.",
+      "Do keep one Ledger Blue main action per screen area.",
+      "Do put short, plain text beside any status colour.",
+      "Do keep text inputs at 16px on phones.",
+      "Do let wide tables scroll inside their own frame, with actions fixed on the right."
+    ],
+    "donts": [
+      "Don't use Chalan Blue outside chalan work.",
+      "Don't use Excel Green for anything except Excel export.",
+      "Don't add new uses of the CLM green or dark grey buttons until their meaning is decided.",
+      "Don't set small white text on Chalan Blue in new designs; it does not meet 4.5:1 contrast.",
+      "Don't design for dark mode as though it were available.",
+      "Don't apply these screen styles to printed reports or invoices; those have their own fixed formats."
+    ]
+  },
+  "designMdFingerprint": {
+    "algorithm": "sha256",
+    "normalization": "lf-v1",
+    "digest": "6ec18e3eff160c8ee4f3cb16660b92953b4cab7f0ca4b13178e2b45f2060b841"
+  }
+}
