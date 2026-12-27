@@ -1,0 +1,48 @@
+rules_version = '2';
+
+// Roles come from users/{authUid}.role in the (default) Firestore database,
+// the same as firestore.rules. Any path not listed here is denied.
+// Listing is never allowed because the app only opens files by exact path.
+service firebase.storage {
+  match /b/{bucket}/o {
+
+    // A missing users document makes the lookup fail, which denies access.
+    function hasRole(roles) {
+      return request.auth != null
+        && firestore.get(/databases/(default)/documents/users/$(request.auth.uid)).data.role in roles;
+    }
+
+    function isImage() {
+      return request.resource.contentType.matches('image/.*');
+    }
+
+    function isPdf() {
+      return request.resource.contentType == 'application/pdf';
+    }
+
+    // Employee photos, licences, Aadhaar cards and bank passbooks (5 MB limit in the app)
+    match /employees/{code}/{folder}/{file} {
+      allow get, delete: if hasRole(['hr']);
+      allow create, update: if request.resource.size <= 5 * 1024 * 1024
+        && (isImage() || isPdf())
+        && hasRole(['hr']);
+    }
+
+    // Chalan photos, uploaded by drivers (10 MB limit in the app)
+    match /chalans/{id}/{file} {
+      allow get: if hasRole(['fleet-manager', 'admin', 'driver']);
+      allow create: if request.resource.size <= 10000000
+        && request.resource.contentType in ['image/jpeg', 'image/jpg', 'image/png']
+        && hasRole(['fleet-manager', 'admin', 'driver']);
+      allow delete: if hasRole(['fleet-manager', 'admin']);
+    }
+
+    // Invoice and summary PDFs
+    match /invoices/{id}/{file} {
+      allow get, delete: if hasRole(['fleet-manager', 'admin']);
+      allow create, update: if request.resource.size <= 25 * 1024 * 1024
+        && isPdf()
+        && hasRole(['fleet-manager', 'admin']);
+    }
+  }
+}
