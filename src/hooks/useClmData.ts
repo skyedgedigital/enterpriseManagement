@@ -9,6 +9,7 @@ import { fetchBanks } from "@/store/slices/bankSlice";
 import { fetchSites } from "@/store/slices/siteSlice";
 import { fetchEsiLocations } from "@/store/slices/esiLocationSlice";
 import { getAttendanceSliceForWorkOrder } from "@/lib/attendanceSlice";
+import { employeeIdsOnWorkOrder } from "@/lib/clm/helpers";
 import type { CLMEmployeeRow } from "@/components/clm/CLMEmployeeTable";
 import type { Employee } from "@/types";
 
@@ -16,7 +17,6 @@ export interface UseClmDataOptions {
   year: number;
   month: number;
   workOrderId: string;
-  period: string;
   listShown: boolean;
 }
 
@@ -31,7 +31,6 @@ export function useClmData({
   year,
   month,
   workOrderId,
-  period,
   listShown,
 }: UseClmDataOptions) {
   const dispatch = useAppDispatch();
@@ -51,18 +50,21 @@ export function useClmData({
   const attendances = useAppSelector((s) => s.attendances.items);
   const wages = useAppSelector((s) => s.wages.items);
   const designations = useAppSelector((s) => s.designations.items);
+  const loading = useAppSelector(
+    (s) => s.employees.loading || s.wages.loading || s.attendances.loading,
+  );
 
   const filteredEmployees = useMemo(() => {
-    return employees.filter((emp) => {
-      const woList = emp.workOrderHr ?? [];
-      const hasPeriod = woList.some((wo) => wo.period === period);
-      if (!hasPeriod) return false;
-      if (!workOrderId) return true;
-      return woList.some(
-        (wo) => wo.workOrderHr === workOrderId && wo.period === period,
-      );
+    const ids = employeeIdsOnWorkOrder({
+      employees,
+      wages,
+      attendances,
+      workOrderId,
+      year,
+      month,
     });
-  }, [employees, workOrderId, period]);
+    return employees.filter((emp) => ids.has(emp.id));
+  }, [employees, wages, attendances, workOrderId, year, month]);
 
   /** Employees eligible to be added to the currently selected work order. */
   const availableToAdd = useMemo(() => {
@@ -149,6 +151,7 @@ export function useClmData({
     wages,
     designations,
     filteredEmployees,
+    loading,
     availableToAdd,
     tableRows,
     attendanceRecordForEmployee,

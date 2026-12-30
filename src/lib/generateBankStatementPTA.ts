@@ -24,10 +24,6 @@ export interface GenerateBankStatementPTAParams {
   departmentId?: string;
 }
 
-function periodString(month: number, year: number): string {
-  return `${String(month).padStart(2, "0")}-${year}`;
-}
-
 function toNumber(value: unknown): number {
   const n = Number(value);
   return Number.isFinite(n) ? n : 0;
@@ -102,28 +98,9 @@ function getMonthlyNetForStatement(
   return computed.netPayment;
 }
 
-export async function generateBankStatementPTA({
-  employees,
-  wages,
-  attendances,
-  banks,
-  workOrders,
-  year,
-  month,
-  workOrderId,
-  departmentId,
-}: GenerateBankStatementPTAParams): Promise<void> {
-  const data = buildBankStatementPTAData({
-    employees,
-    wages,
-    attendances,
-    banks,
-    workOrders,
-    year,
-    month,
-    workOrderId,
-    departmentId,
-  });
+export async function generateBankStatementPTA(
+  data: BankStatementPTAData,
+): Promise<void> {
   await openPDFInNewTab(createElement(BankStatementPTAPDF, { data }));
 }
 
@@ -138,7 +115,6 @@ export function buildBankStatementPTAData({
   workOrderId,
   departmentId,
 }: GenerateBankStatementPTAParams): BankStatementPTAData {
-  const period = periodString(month, year);
   const includeAllWorkOrders = !workOrderId;
 
   const wageAmountByEmployee = new Map<string, number>();
@@ -159,14 +135,10 @@ export function buildBankStatementPTAData({
     );
   }
 
+  // A wage row for the period and work order is what makes someone payable.
+  // Bulk uploads do not add the work order to the employee, so requiring that
+  // assignment as well would leave paid workers off the statement.
   const filtered = employees.filter((emp) => {
-    const woList = emp.workOrderHr ?? [];
-    const assigned = woList.some(
-      (wo) =>
-        wo.period === period &&
-        (includeAllWorkOrders || wo.workOrderHr === workOrderId)
-    );
-    if (!assigned) return false;
     if (!wageAmountByEmployee.has(emp.id)) return false;
     if (departmentId && emp.department !== departmentId) return false;
     return true;

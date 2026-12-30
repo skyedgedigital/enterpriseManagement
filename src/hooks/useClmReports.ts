@@ -40,7 +40,7 @@ import {
   runReport,
   withWorkOrderPeriod,
 } from "@/lib/clm/helpers";
-import type { Attendance, Employee } from "@/types";
+import type { Attendance, Employee, Wages } from "@/types";
 
 export interface UseClmReportsOptions {
   year: number;
@@ -81,10 +81,19 @@ export function useClmReports({
   // Show List: fetch for the period + seed missing wages rows (per WO).
   // ------------------------------------------------------------------------
   const handleShowList = useCallback(async () => {
-    dispatch(fetchAttendanceByFilter({ year, month }));
-    const existingWages = await dispatch(
-      fetchWagesByFilter({ year, month }),
-    ).unwrap();
+    let existingWages: Wages[];
+    try {
+      [existingWages] = await Promise.all([
+        dispatch(fetchWagesByFilter({ year, month })).unwrap(),
+        dispatch(fetchAttendanceByFilter({ year, month })).unwrap(),
+      ]);
+    } catch (err) {
+      console.error("Failed to load the employee list", err);
+      toast.error(
+        "Could not load wages and attendance for this month. Check your connection and click Show List again.",
+      );
+      return;
+    }
 
     const period = periodString(month, year);
     let roster = employees;
@@ -450,6 +459,7 @@ export function useClmReports({
           generateFormXVI({
             employees,
             attendances,
+            wages,
             workOrderId: formXVIWorkOrderId,
             location: formXVILocation,
             employer: formXVIEmployer,
@@ -460,6 +470,7 @@ export function useClmReports({
     [
       employees,
       attendances,
+      wages,
       formXVIWorkOrderId,
       formXVILocation,
       formXVIEmployer,
@@ -479,6 +490,7 @@ export function useClmReports({
             buildFormXVIData({
               employees,
               attendances,
+              wages,
               workOrderId: formXVIWorkOrderId,
               location: formXVILocation,
               employer: formXVIEmployer,
@@ -491,6 +503,7 @@ export function useClmReports({
     [
       employees,
       attendances,
+      wages,
       formXVIWorkOrderId,
       formXVILocation,
       formXVIEmployer,

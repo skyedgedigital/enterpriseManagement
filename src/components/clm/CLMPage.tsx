@@ -44,12 +44,13 @@ export function CLMPage() {
     workOrders,
     employees,
     designations,
+    loading,
     availableToAdd,
     tableRows,
     attendanceRecordForEmployee,
     existingWagesForEmployee,
     existingWagesListForEmployee,
-  } = useClmData({ year, month, workOrderId, period, listShown });
+  } = useClmData({ year, month, workOrderId, listShown });
 
   const attendanceBulkConfig = useMemo(() => createAttendanceBulkConfig(), []);
   const wagesBulkConfig = useMemo(() => createWagesBulkConfig(), []);
@@ -127,6 +128,16 @@ export function CLMPage() {
     });
     return `${m} ${year}`;
   }, [year, month]);
+
+  let emptyMessage =
+    'Select Year, Month, Work Order and click "Show List" to see employees.';
+  if (loading) {
+    emptyMessage = 'Loading employees…';
+  } else if (listShown) {
+    emptyMessage = workOrderId
+      ? `No employees found on this work order for ${periodLabel}. Click "Show List" to load this month, or use "Add employee".`
+      : `No employees found for ${periodLabel}. Click "Show List" to load this month, or select a work order to add employees.`;
+  }
 
   const workOrderLabel = useMemo(
     () =>
@@ -248,6 +259,7 @@ export function CLMPage() {
 
       <CLMEmployeeTable
         rows={tableRows}
+        emptyMessage={emptyMessage}
         canRemove={Boolean(workOrderId)}
         onEmployeeCodeClick={openEmployeeDetail}
         onAttendanceClick={openAttendance}

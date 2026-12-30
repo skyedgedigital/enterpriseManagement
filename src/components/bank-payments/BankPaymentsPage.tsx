@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { useAppDispatch } from "@/hooks/useAppDispatch";
 import { useAppSelector } from "@/hooks/useAppSelector";
@@ -40,6 +40,7 @@ export function BankPaymentsPage() {
   const [bankMonth, setBankMonth] = useState(new Date().getMonth() + 1);
   const [bankDepartmentId, setBankDepartmentId] = useState<string>("");
   const [bankWorkOrderId, setBankWorkOrderId] = useState<string>("");
+  const [generating, setGenerating] = useState(false);
 
   useEffect(() => {
     dispatch(fetchDepartments());
@@ -48,18 +49,21 @@ export function BankPaymentsPage() {
     dispatch(fetchBanks());
   }, [dispatch]);
 
-  const handleGenerateBankStatement = useCallback(async () => {
+  const handleGenerate = async (format: "pdf" | "excel") => {
+    setGenerating(true);
     try {
-      const wagesList = await dispatch(
-        fetchWagesByFilter({ year: bankYear, month: bankMonth })
-      ).unwrap();
-      const attendanceList = await dispatch(
-        fetchAttendanceByFilter({ year: bankYear, month: bankMonth })
-      ).unwrap();
-      await generateBankStatementPTA({
+      const [wages, attendances] = await Promise.all([
+        dispatch(
+          fetchWagesByFilter({ year: bankYear, month: bankMonth }),
+        ).unwrap(),
+        dispatch(
+          fetchAttendanceByFilter({ year: bankYear, month: bankMonth }),
+        ).unwrap(),
+      ]);
+      const data = buildBankStatementPTAData({
         employees,
-        wages: wagesList,
-        attendances: attendanceList,
+        wages,
+        attendances,
         banks,
         workOrders,
         year: bankYear,
@@ -67,56 +71,27 @@ export function BankPaymentsPage() {
         workOrderId: bankWorkOrderId,
         departmentId: bankDepartmentId || undefined,
       });
-      toast.success("Bank statement generated.");
+      if (data.rows.length === 0) {
+        const month = MONTHS.find((m) => m.value === bankMonth)?.label;
+        toast.error(
+          `No wages found for ${month} ${bankYear} with this department and work order.`,
+        );
+        return;
+      }
+      if (format === "pdf") {
+        await generateBankStatementPTA(data);
+        toast.success("Bank statement generated.");
+      } else {
+        await generateBankStatementPTAExcel(data);
+        toast.success("Bank statement Excel generated.");
+      }
     } catch (err) {
       console.error("Bank statement generation failed", err);
       toast.error("Failed to generate bank statement.");
+    } finally {
+      setGenerating(false);
     }
-  }, [
-    dispatch,
-    employees,
-    banks,
-    bankYear,
-    bankMonth,
-    bankWorkOrderId,
-    bankDepartmentId,
-  ]);
-
-  const handleGenerateBankStatementExcel = useCallback(async () => {
-    try {
-      const wagesList = await dispatch(
-        fetchWagesByFilter({ year: bankYear, month: bankMonth })
-      ).unwrap();
-      const attendanceList = await dispatch(
-        fetchAttendanceByFilter({ year: bankYear, month: bankMonth })
-      ).unwrap();
-      const data = buildBankStatementPTAData({
-        employees,
-        wages: wagesList,
-        attendances: attendanceList,
-        banks,
-        workOrders,
-        year: bankYear,
-        month: bankMonth,
-        workOrderId: bankWorkOrderId,
-        departmentId: bankDepartmentId || undefined,
-      });
-      await generateBankStatementPTAExcel(data);
-      toast.success("Bank statement Excel generated.");
-    } catch (err) {
-      console.error("Bank statement Excel generation failed", err);
-      toast.error("Failed to generate bank statement Excel.");
-    }
-  }, [
-    dispatch,
-    employees,
-    banks,
-    workOrders,
-    bankYear,
-    bankMonth,
-    bankWorkOrderId,
-    bankDepartmentId,
-  ]);
+  };
 
   return (
     <div className="space-y-6 w-full">
@@ -198,11 +173,11 @@ export function BankPaymentsPage() {
                 </Select>
               </div>
             </div>
-            <div className="flex justify-center mt-3 gap-2">
-              <Button onClick={handleGenerateBankStatement} className="min-w-[200px]">
+            <div className="flex flex-wrap justify-center mt-3 gap-2">
+              <Button onClick={() => handleGenerate("pdf")} disabled={generating} className="min-w-[200px]">
                 Generate Bank Statement
               </Button>
-              <Button onClick={handleGenerateBankStatementExcel} className="min-w-[200px]">
+              <Button onClick={() => handleGenerate("excel")} disabled={generating} className="min-w-[200px]">
                 Bank Statement Excel
               </Button>
             </div>

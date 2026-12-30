@@ -19,6 +19,46 @@ export function periodString(month: number, year: number): string {
 }
 
 /**
+ * Ids of employees on a work order for one month. Leave `workOrderId` empty
+ * for every work order.
+ *
+ * Bulk uploads save wages and attendance without adding the work order to the
+ * employee, so those records count as well as the employee's own assignments.
+ */
+export function employeeIdsOnWorkOrder(args: {
+  employees: Employee[];
+  wages: Wages[];
+  attendances: Attendance[];
+  workOrderId: string;
+  year: number;
+  month: number;
+}): Set<string> {
+  const { employees, wages, attendances, workOrderId, year, month } = args;
+  const period = periodString(month, year);
+  const ids = new Set<string>();
+
+  for (const emp of employees) {
+    const assigned = (emp.workOrderHr ?? []).some(
+      (wo) =>
+        wo.period === period &&
+        (!workOrderId || wo.workOrderHr === workOrderId),
+    );
+    if (assigned) ids.add(emp.id);
+  }
+  for (const w of wages) {
+    if (w.year !== year || w.month !== month) continue;
+    if (!workOrderId || w.workOrderHr === workOrderId) ids.add(w.employee);
+  }
+  for (const a of attendances) {
+    if (a.year !== year || a.month !== month) continue;
+    if (getAttendanceSliceForWorkOrder(a, workOrderId).days.length > 0) {
+      ids.add(a.employee);
+    }
+  }
+  return ids;
+}
+
+/**
  * Employees who were on this work order last month and are not on it yet
  * for `period`. Returns nothing once that month was already copied, so a
  * later add or remove is not overwritten.

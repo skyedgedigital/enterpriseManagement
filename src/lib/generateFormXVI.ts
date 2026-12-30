@@ -1,5 +1,5 @@
 import { createElement } from "react";
-import type { Employee, Attendance } from "@/types";
+import type { Employee, Attendance, Wages } from "@/types";
 import {
   openPDFInNewTab,
   attendanceStatusToCode,
@@ -7,12 +7,14 @@ import {
   daysInMonth,
 } from "./pdfUtils";
 import { getAttendanceSliceForWorkOrder } from "./attendanceSlice";
+import { employeeIdsOnWorkOrder } from "./clm/helpers";
 import { FormXVIPDF } from "@/components/pdf/FormXVIPDF";
 import type { FormXVIRow, FormXVIData } from "@/components/pdf/FormXVIPDF";
 
 export interface GenerateFormXVIParams {
   employees: Employee[];
   attendances: Attendance[];
+  wages: Wages[];
   workOrderId: string;
   location: string;
   employer: string;
@@ -23,21 +25,24 @@ export interface GenerateFormXVIParams {
 export function buildFormXVIData({
   employees,
   attendances,
+  wages,
   workOrderId,
   location,
   employer,
   month,
   year,
 }: GenerateFormXVIParams): FormXVIData {
-  const period = `${String(month).padStart(2, "0")}-${year}`;
   const totalDays = daysInMonth(month, year);
 
-  const filtered = employees.filter((emp) => {
-    const woList = emp.workOrderHr ?? [];
-    return woList.some(
-      (wo) => wo.workOrderHr === workOrderId && wo.period === period,
-    );
+  const ids = employeeIdsOnWorkOrder({
+    employees,
+    wages,
+    attendances,
+    workOrderId,
+    year,
+    month,
   });
+  const filtered = employees.filter((emp) => ids.has(emp.id));
 
   const rows: FormXVIRow[] = filtered.map((emp, idx) => {
     const att =

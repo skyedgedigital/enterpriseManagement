@@ -19,6 +19,7 @@ export interface CLMEmployeeRow {
 
 export interface CLMEmployeeTableProps {
   rows: CLMEmployeeRow[];
+  emptyMessage: string;
   canRemove?: boolean;
   onEmployeeCodeClick: (code: string) => void;
   onAttendanceClick: (employeeId: string, employeeName: string) => void;
@@ -31,6 +32,7 @@ export interface CLMEmployeeTableProps {
 
 export function CLMEmployeeTable({
   rows,
+  emptyMessage,
   canRemove = false,
   onEmployeeCodeClick,
   onAttendanceClick,
@@ -42,8 +44,11 @@ export function CLMEmployeeTable({
 }: CLMEmployeeTableProps) {
   if (rows.length === 0) {
     return (
-      <div className="rounded-md border bg-card p-8 text-center text-muted-foreground">
-        Select Year, Month, Work Order and click &quot;Show List&quot; to see employees.
+      <div
+        role="status"
+        className="rounded-md border bg-card p-8 text-center text-muted-foreground"
+      >
+        {emptyMessage}
       </div>
     );
   }
