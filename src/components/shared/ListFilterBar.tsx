@@ -54,7 +54,7 @@ export function ToolbarSelect({
           </span>
         </SelectValue>
       </SelectTrigger>
-      <SelectContent position="popper" className="max-h-80">
+      <SelectContent>
         {options.map((option) => (
           <SelectItem key={option.value} value={option.value}>
             {option.menuLabel ?? option.label}
