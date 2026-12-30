@@ -1,5 +1,10 @@
 import type { AttendanceDay } from "@/types";
-import { roundNearestInteger, roundHalfUp2 } from "@/lib/moneyRounding";
+import {
+  percentToWholeRupee,
+  roundNearestInteger,
+  roundHalfUp2,
+} from "@/lib/moneyRounding";
+import { ESIC_ON_GROSS } from "@/lib/pfEsicConfig";
 
 /**
  * Payable attendance days from attendance: two half days = one full day.
@@ -103,9 +108,9 @@ export interface PaymentBreakdown {
   resultant1: number;
   /** Resultant1 + otherCash + allowances + overtime */
   resultant2: number;
-  /** 12% of min(resultant1, 15,000), rounded to whole rupees. */
+  /** 12% of resultant1 (Basic + DA for the paid days), rounded to whole rupees. */
   pf: number;
-  /** 0.75% of resultant1 (Basic + DA for the paid days), rounded to whole rupees. */
+  /** 0.75% of resultant2 or resultant1 (see ESIC_ON_GROSS), rounded to whole rupees. */
   esi: number;
   /** Rounded to two decimal places. */
   otherDeduction: number;
@@ -132,7 +137,9 @@ export interface PaymentBreakdown {
   };
 }
 
-/** PF is calculated on min(resultant1, this cap). */
+const PF_PERCENT = 12;
+const ESI_PERCENT = 0.75;
+/** Upper limit on PF wages when the work order has "New PF Applicable". */
 const PF_SALARY_CAP = 15_000;
 const INCENTIVE_WORKING_DAYS_BASE = 26;
 
@@ -156,7 +163,10 @@ export function getEarnedIncentive(
  *    newPfApplicable:
  *    - true  → min(Resultant1, 15,000)  (capped)
  *    - false → Resultant1               (full amount)
- * 4. ESI = 0.75% of Resultant1 (Basic + DA only), rounded to whole rupees.
+ * 4. ESI = 0.75% of esiBase, rounded to whole rupees. esiBase depends on the
+ *    enterprise's ESIC_ON_GROSS setting:
+ *    - true  → Resultant2  (total gross)
+ *    - false → Resultant1  (Basic + DA only)
  * 5. Other cash, allowances, overtime and other deductions retain two decimals.
  * 6. Net = round(Resultant2 − roundedPF − roundedESI − two-decimal deductions).
  * Report totals sum these returned amounts; raw values are diagnostic only.
@@ -176,11 +186,12 @@ export function computePayment(
   const pfBase = newPfApplicable
     ? Math.min(resultant1, PF_SALARY_CAP)
     : resultant1;
-  const pfRaw = pfBase * 0.12;
-  const esiRaw = resultant1 * 0.0075;
+  const pfRaw = (pfBase * PF_PERCENT) / 100;
+  const esiBase = ESIC_ON_GROSS ? resultant2 : resultant1;
+  const esiRaw = (esiBase * ESI_PERCENT) / 100;
 
-  const pfRounded = roundNearestInteger(pfRaw);
-  const esiRounded = roundNearestInteger(esiRaw);
+  const pfRounded = percentToWholeRupee(pfBase, PF_PERCENT);
+  const esiRounded = percentToWholeRupee(esiBase, ESI_PERCENT);
   const otherDeductionRounded = roundHalfUp2(otherDeduction);
   const otherCashRounded = roundHalfUp2(otherCash);
 

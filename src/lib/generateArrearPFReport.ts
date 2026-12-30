@@ -1,5 +1,6 @@
 import { computePayment } from "./paymentCalculation";
-import { roundNearestInteger, roundHalfUp2 } from "./moneyRounding";
+import { percentToWholeRupee } from "./moneyRounding";
+import { roundPfEsicAmount } from "./pfEsicConfig";
 import {
   buildArrearAccumulator,
   type GenerateArrearParams,
@@ -61,13 +62,13 @@ export function buildArrearPFReport(
     rows.push({
       uan: employee.uan?.trim() ?? "",
       employeeName: employee.name?.trim() || employee.code || "",
-      epfWagesGross: roundHalfUp2(gross),
-      epfWages: roundHalfUp2(epfWages),
-      epsWages: roundHalfUp2(epsEdliWages),
-      edliWages: roundHalfUp2(epsEdliWages),
+      epfWagesGross: roundPfEsicAmount(gross),
+      epfWages: roundPfEsicAmount(epfWages),
+      epsWages: roundPfEsicAmount(epsEdliWages),
+      edliWages: roundPfEsicAmount(epsEdliWages),
       pf: breakdown.pf,
-      epfAmount: roundNearestInteger(epsEdliWages * 0.0833),
-      ppfAmount: roundNearestInteger(epfWages * 0.0367),
+      epfAmount: percentToWholeRupee(epsEdliWages, 8.33),
+      ppfAmount: percentToWholeRupee(epfWages, 3.67),
       ncpDays: 0,
       lastColumn: 0,
     });

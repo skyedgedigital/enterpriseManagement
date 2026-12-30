@@ -1,4 +1,4 @@
-import { formatMoney2 } from "@/lib/moneyRounding";
+import { formatPfEsicAmount } from "@/lib/pfEsicConfig";
 import { ReportTotalsRow } from "./ReportTotalsRow";
 import { esiReportColumns } from "@/lib/reportPolicy";
 import { Document, Page, View, Text } from "@react-pdf/renderer";
@@ -74,7 +74,7 @@ export function ESICReportPDF({ rows, year, month, stateName }: ESICReportPDFPro
                   <Text>{row.daysPaid}</Text>
                 </View>
                 <View style={[s.tableCell, { width: COL_WIDTHS.wage }, s.textRight]}>
-                  <Text>{formatMoney2(row.totalMonthlyWage)}</Text>
+                  <Text>{formatPfEsicAmount(row.totalMonthlyWage)}</Text>
                 </View>
               </View>
             ))}

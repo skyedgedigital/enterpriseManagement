@@ -1,4 +1,5 @@
 import { formatMoney2, formatMoneyWhole, roundHalfUp2, roundNearestInteger } from './moneyRounding';
+import { PF_ESIC_AMOUNT_KIND } from './pfEsicConfig';
 
 export type ReportColumnKind = 'money' | 'wholeMoney' | 'days' | 'rate' | 'identifier' | 'signature' | 'initial';
 export interface ReportColumn {
@@ -36,7 +37,7 @@ export const wageRegisterColumns: ReportColumn[] = [
 
 export const esiReportColumns: ReportColumn[] = [
   { key: 'slNo', kind: 'identifier' }, { key: 'ipNumber', kind: 'identifier' },
-  { key: 'ipName', kind: 'identifier' }, { key: 'daysPaid', kind: 'days' }, { key: 'totalMonthlyWage', kind: 'money' },
+  { key: 'ipName', kind: 'identifier' }, { key: 'daysPaid', kind: 'days' }, { key: 'totalMonthlyWage', kind: PF_ESIC_AMOUNT_KIND },
 ];
 
 export const musterColumns: ReportColumn[] = [
@@ -48,8 +49,8 @@ export const musterColumns: ReportColumn[] = [
 
 export const pfReportColumns: ReportColumn[] = [
   { key: 'uan', kind: 'identifier' }, { key: 'employeeName', kind: 'identifier' },
-  ...['epfWagesGross', 'epfWages', 'epsWages', 'edliWages'].map(key => ({ key, kind: 'money' as const })),
-  { key: 'pf', kind: 'wholeMoney' }, { key: 'epfAmount', kind: 'money' }, { key: 'ppfAmount', kind: 'money' },
+  ...['epfWagesGross', 'epfWages', 'epsWages', 'edliWages'].map(key => ({ key, kind: PF_ESIC_AMOUNT_KIND })),
+  { key: 'pf', kind: 'wholeMoney' }, { key: 'epfAmount', kind: PF_ESIC_AMOUNT_KIND }, { key: 'ppfAmount', kind: PF_ESIC_AMOUNT_KIND },
   { key: 'ncpDays', kind: 'days' }, { key: 'lastColumn', kind: 'identifier' },
 ];
 

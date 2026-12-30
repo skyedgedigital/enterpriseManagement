@@ -18,6 +18,16 @@ export function roundNearestInteger(amount: number): number {
   return Math.round(amount);
 }
 
+/**
+ * A percentage of an amount in whole rupees: below 0.5 rounds down, 0.5 and
+ * above rounds up. Works in whole paise so exact halves are never lost to
+ * floating-point error. `percent` may have up to two decimals (e.g. 0.75).
+ */
+export function percentToWholeRupee(amount: number, percent: number): number {
+  const paise = Math.round(roundHalfUp2(amount) * 100);
+  return Math.round((paise * Math.round(percent * 100)) / 1_000_000);
+}
+
 /** String for amounts shown to 2 dp after half-up rounding. */
 export function formatMoney2(amount: number): string {
   return roundHalfUp2(amount).toFixed(2);

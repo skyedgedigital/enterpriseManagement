@@ -18,6 +18,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { MONTHS, INDIAN_STATES_AND_UTS } from "@/lib/constants";
+import { attendanceService } from "@/services/attendance.service";
 import { wagesService } from "@/services/wages.service";
 import { buildPFReport } from "@/lib/generatePFReport";
 import { buildESICReport } from "@/lib/generateESICReport";
@@ -139,13 +140,15 @@ export function PfEsicPage() {
   const handleGenerateESIC = async () => {
     setEsicGenerating(true);
     try {
-      const wages = await wagesService.getByFilter({
-        year: esicYear,
-        month: esicMonth,
-      });
+      const period = { year: esicYear, month: esicMonth };
+      const [wages, attendances] = await Promise.all([
+        wagesService.getByFilter(period),
+        attendanceService.getByFilter(period),
+      ]);
       const rows = buildESICReport({
         employees,
         wages,
+        attendances,
         workOrders,
         designations,
         year: esicYear,
@@ -176,13 +179,15 @@ export function PfEsicPage() {
   const handleGenerateESICExcel = async () => {
     setEsicGenerating(true);
     try {
-      const wages = await wagesService.getByFilter({
-        year: esicYear,
-        month: esicMonth,
-      });
+      const period = { year: esicYear, month: esicMonth };
+      const [wages, attendances] = await Promise.all([
+        wagesService.getByFilter(period),
+        attendanceService.getByFilter(period),
+      ]);
       const rows = buildESICReport({
         employees,
         wages,
+        attendances,
         workOrders,
         designations,
         year: esicYear,

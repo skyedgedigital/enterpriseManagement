@@ -1,4 +1,4 @@
-import { roundHalfUp2 } from "./moneyRounding";
+import { roundPfEsicAmount } from "./pfEsicConfig";
 import {
   buildArrearAccumulator,
   type ArrearRowFilter,
@@ -20,6 +20,7 @@ function to10DigitIPNumber(esicNo: string | undefined): string {
  * Build ESIC report rows for the arrear delta across the selected month range.
  *
  * - `totalMonthlyWage` = (basicDiff + daDiff) amount accumulated across the range.
+ *   Arrears have no other earnings, so this is also the arrear gross.
  * - `daysPaid` = total days worked across the range.
  * - Employees with `esicApplicable === false` are excluded.
  * - When `state` is provided, only attendance / wages rows whose `workOrderHr`
@@ -57,7 +58,7 @@ export function buildArrearESICReport(
       ipNumber: to10DigitIPNumber(employee.esicNo),
       ipName: (employee.name?.trim() || employee.code || "").toUpperCase(),
       daysPaid: totalDays,
-      totalMonthlyWage: roundHalfUp2(totalMonthlyWage),
+      totalMonthlyWage: roundPfEsicAmount(totalMonthlyWage),
     });
   }
 

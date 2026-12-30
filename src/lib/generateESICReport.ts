@@ -1,5 +1,12 @@
-import type { Employee, Wages, WorkOrder, Designation } from "@/types";
-import { roundHalfUp2 } from "./moneyRounding";
+import type {
+  Attendance,
+  Employee,
+  Wages,
+  WorkOrder,
+  Designation,
+} from "@/types";
+import { buildWagesPaySlipData } from "./generateWagesPaySlip";
+import { ESIC_ON_GROSS, roundPfEsicAmount } from "./pfEsicConfig";
 
 /** One row of the ESIC report table. */
 export interface ESICReportRow {
@@ -7,12 +14,13 @@ export interface ESICReportRow {
   ipNumber: string; // 10 digits
   ipName: string; // alphabetical, uppercase
   daysPaid: number;
-  totalMonthlyWage: number; // (basic + DA) × number of days
+  totalMonthlyWage: number; // wages that ESIC is calculated on
 }
 
 export interface BuildESICReportParams {
   employees: Employee[];
   wages: Wages[];
+  attendances: Attendance[];
   workOrders: WorkOrder[];
   designations: Designation[];
   year: number;
@@ -44,12 +52,16 @@ function wagePassesStateFilter(
  * employees explicitly opted out (`esicApplicable === false`). IP number is derived from
  * `esicNo` when present; otherwise a 10-digit zero placeholder is used until master data is filled.
  *
- * **Total monthly wage** = sum over matching wage rows of `(Basic + DA per day) × days paid`
- * for that row (designation fallback for rates). **Days paid** = sum of `attendance` across those rows.
+ * **Total monthly wage** and **days paid** are summed over the matching wage rows:
+ * - `ESIC_ON_GROSS`: total gross wages (Basic + DA, other cash, allowances and incentive) and
+ *   days from the pay slip calculation, so the report agrees with the ESI deducted there.
+ * - otherwise: `(Basic + DA per day) × attendance` from the wage row (designation fallback for
+ *   rates), and that attendance.
  */
 export function buildESICReport({
   employees,
   wages,
+  attendances,
   workOrders,
   designations,
   year,
@@ -76,16 +88,33 @@ export function buildESICReport({
     const designation = emp.designation
       ? designations.find((d) => d.id === emp.designation) ?? null
       : null;
+    const attendance =
+      attendances.find(
+        (a) => a.employee === emp.id && a.year === year && a.month === month,
+      ) ?? null;
 
     let totalMonthlyWageSum = 0;
     let daysPaidSum = 0;
 
     for (const w of wageList) {
-      const basicPerDay = w.basic ?? (designation ? Number(designation.basic) || 0 : 0);
-      const daPerDay = w.da ?? (designation ? Number(designation.da) || 0 : 0);
-      const daysPaid = w.attendance;
-      totalMonthlyWageSum += (basicPerDay + daPerDay) * daysPaid;
-      daysPaidSum += daysPaid;
+      if (!ESIC_ON_GROSS) {
+        const basicPerDay = w.basic ?? (Number(designation?.basic) || 0);
+        const daPerDay = w.da ?? (Number(designation?.da) || 0);
+        totalMonthlyWageSum += (basicPerDay + daPerDay) * w.attendance;
+        daysPaidSum += w.attendance;
+        continue;
+      }
+      const slip = buildWagesPaySlipData({
+        employee: emp,
+        wages: w,
+        attendance,
+        workOrder: workOrders.find((wo) => wo.id === w.workOrderHr) ?? null,
+        designations,
+        month,
+        year,
+      });
+      totalMonthlyWageSum += slip.grossWages;
+      daysPaidSum += slip.daysWorked;
     }
 
     rows.push({
@@ -93,7 +122,7 @@ export function buildESICReport({
       ipNumber: to10DigitIPNumber(emp.esicNo),
       ipName: (emp.name?.trim() || emp.code || "").toUpperCase(),
       daysPaid: daysPaidSum,
-      totalMonthlyWage: roundHalfUp2(totalMonthlyWageSum),
+      totalMonthlyWage: roundPfEsicAmount(totalMonthlyWageSum),
     });
   }
 

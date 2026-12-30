@@ -1,4 +1,4 @@
-import { formatMoney2 } from "@/lib/moneyRounding";
+import { formatPfEsicAmount } from "@/lib/pfEsicConfig";
 import { ReportTotalsRow } from "./ReportTotalsRow";
 import { pfReportColumns } from "@/lib/reportPolicy";
 import { Document, Page, View, Text } from "@react-pdf/renderer";
@@ -96,25 +96,25 @@ export function PFReportPDF({ rows, year, month, departmentName }: PFReportPDFPr
                   <Text>{row.employeeName}</Text>
                 </View>
                 <View style={[s.tableCell, { width: COL_WIDTHS.epf1 }, s.textRight]}>
-                  <Text>{formatMoney2(row.epfWagesGross)}</Text>
+                  <Text>{formatPfEsicAmount(row.epfWagesGross)}</Text>
                 </View>
                 <View style={[s.tableCell, { width: COL_WIDTHS.epf2 }, s.textRight]}>
-                  <Text>{formatMoney2(row.epfWages)}</Text>
+                  <Text>{formatPfEsicAmount(row.epfWages)}</Text>
                 </View>
                 <View style={[s.tableCell, { width: COL_WIDTHS.eps }, s.textRight]}>
-                  <Text>{formatMoney2(row.epsWages)}</Text>
+                  <Text>{formatPfEsicAmount(row.epsWages)}</Text>
                 </View>
                 <View style={[s.tableCell, { width: COL_WIDTHS.edli }, s.textRight]}>
-                  <Text>{formatMoney2(row.edliWages)}</Text>
+                  <Text>{formatPfEsicAmount(row.edliWages)}</Text>
                 </View>
                 <View style={[s.tableCell, { width: COL_WIDTHS.pf }, s.textRight]}>
                   <Text>{row.pf}</Text>
                 </View>
                 <View style={[s.tableCell, { width: COL_WIDTHS.epfAmt }, s.textRight]}>
-                  <Text>{formatMoney2(row.epfAmount)}</Text>
+                  <Text>{formatPfEsicAmount(row.epfAmount)}</Text>
                 </View>
                 <View style={[s.tableCell, { width: COL_WIDTHS.ppfAmt }, s.textRight]}>
-                  <Text>{formatMoney2(row.ppfAmount)}</Text>
+                  <Text>{formatPfEsicAmount(row.ppfAmount)}</Text>
                 </View>
                 <View style={[s.tableCell, { width: COL_WIDTHS.ncp }, s.textRight]}>
                   <Text>{row.ncpDays}</Text>

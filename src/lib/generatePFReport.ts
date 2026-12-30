@@ -1,6 +1,11 @@
 import type { Employee, Wages, WorkOrder, Designation } from "@/types";
 import { computePayment } from "./paymentCalculation";
-import { roundNearestInteger, roundHalfUp2 } from "./moneyRounding";
+import {
+  percentToWholeRupee,
+  roundNearestInteger,
+  roundHalfUp2,
+} from "./moneyRounding";
+import { roundPfEsicAmount } from "./pfEsicConfig";
 
 /** One row of the PF report table (as in the screenshot). */
 export interface PFReportRow {
@@ -94,6 +99,8 @@ function pfFromWageRow(
  * - **₹15,000 cap** applies per wage row when that row’s work order has `newPfApplicable === true`
  *   (see `WorkOrderFormPage` “New PF Applicable”). The **EPF Wages** column is the sum of those per-row
  *   PF bases; **EPS / EDLI** use `min(that sum, 15,000)` like the single-row case.
+ * - Wage columns follow the enterprise's whole-rupee setting; contributions are worked out before
+ *   that rounding, so they match the pay slip.
  * - Employer splits: **EPS 8.33%** on `epsWages`, **EPF 3.67%** on summed **EPF Wages** (rounded rupees).
  */
 export function buildPFReport({
@@ -139,16 +146,16 @@ export function buildPFReport({
     const edliWages = Math.min(epfWagesSum, EPS_EDLI_CAP);
 
     const pf = roundNearestInteger(pfSum);
-    const epfAmount = roundNearestInteger(epsWages * 0.0833);
-    const ppfAmount = roundNearestInteger(epfWagesSum * 0.0367);
+    const epfAmount = percentToWholeRupee(epsWages, 8.33);
+    const ppfAmount = percentToWholeRupee(epfWagesSum, 3.67);
 
     rows.push({
       uan: emp.uan?.trim() ?? "",
       employeeName: emp.name?.trim() || emp.code || "",
-      epfWagesGross: roundHalfUp2(epfWagesGrossSum),
-      epfWages: roundHalfUp2(epfWagesSum),
-      epsWages: roundHalfUp2(epsWages),
-      edliWages: roundHalfUp2(edliWages),
+      epfWagesGross: roundPfEsicAmount(epfWagesGrossSum),
+      epfWages: roundPfEsicAmount(epfWagesSum),
+      epsWages: roundPfEsicAmount(epsWages),
+      edliWages: roundPfEsicAmount(edliWages),
       pf,
       epfAmount,
       ppfAmount,
