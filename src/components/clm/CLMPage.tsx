@@ -235,27 +235,29 @@ export function CLMPage() {
         onGenerateForm17Excel={reports.handleGenerateForm17Excel}
       />
 
-      <div className='flex flex-wrap items-center justify-between gap-4'>
-        <h2 className='text-lg font-semibold'>Employees</h2>
-        <Button
-          onClick={actions.openAdd}
-          disabled={!workOrderId}
-          variant='outline'
-          className='border-primary text-primary hover:bg-primary/10'
-        >
-          Add employee
-        </Button>
+      <div className='space-y-1'>
+        <div className='flex flex-wrap items-center justify-between gap-4'>
+          <h2 className='text-lg font-semibold'>Employees</h2>
+          <Button
+            onClick={actions.openAdd}
+            disabled={!workOrderId}
+            variant='outline'
+            className='border-primary text-primary hover:bg-primary/10'
+          >
+            Add employee
+          </Button>
+        </div>
+        {!workOrderId ? (
+          <p className='text-sm text-muted-foreground'>
+            Select a work order above to add employees to this period.
+          </p>
+        ) : (
+          <p className='text-sm text-muted-foreground'>
+            Show List keeps last month&apos;s employees on this work order. Add or
+            remove only the people who changed.
+          </p>
+        )}
       </div>
-      {!workOrderId ? (
-        <p className='text-sm text-muted-foreground'>
-          Select a work order above to add employees to this period.
-        </p>
-      ) : (
-        <p className='text-sm text-muted-foreground'>
-          Show List keeps last month&apos;s employees on this work order. Add or
-          remove only the people who changed.
-        </p>
-      )}
 
       <CLMEmployeeTable
         rows={tableRows}
